@@ -1,0 +1,356 @@
+/* The home hero: Keka's copilot over Team pulse. Everything nests under
+   .kc so nothing else on the page can reach in. */
+.kc {
+  & .ss-stage {
+    overflow: hidden;
+    background: transparent;
+  }
+
+  /* Inset top and sides by one gutter; off the bottom just under the
+     copilot's composer */
+  & .kc-win {
+    position: absolute;
+    top: 32px;
+    left: 40px;
+    width: 880px;
+    height: 500px;
+    box-shadow: var(--ss-shadow-hero);
+  }
+
+  & .kc-win--compact {
+    top: 16px;
+    left: 16px;
+    width: 326px;
+    height: 520px;
+  }
+
+  & .ss-window__body {
+    background: var(--ss-surface);
+  }
+
+  & .kc-tools {
+    display: flex;
+    gap: 8px;
+  }
+
+  /* ---- Sidebar ---- */
+
+  & .kc-side {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding: 6px 10px;
+  }
+
+  & .kc-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px 14px;
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--ss-text-strong);
+  }
+
+  & .kc-brand img {
+    display: block;
+    border-radius: 5px;
+  }
+
+  & .kc-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: var(--ss-radius-sm);
+    font-size: 13px;
+    color: var(--ss-text);
+  }
+
+  & .kc-nav svg {
+    flex: none;
+    color: var(--ss-icon-faint);
+  }
+
+  & .kc-nav[data-active] {
+    background: var(--ss-accent-soft);
+    color: var(--ss-accent-text);
+    font-weight: 600;
+  }
+
+  & .kc-nav[data-active] svg {
+    color: var(--ss-accent);
+  }
+
+  /* ---- The working area: the table, and the copilot docked right ---- */
+
+  & .kc-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    height: 100%;
+  }
+
+  & .kc-table {
+    padding: 8px 16px 0;
+    overflow: hidden;
+  }
+
+  & .kc-tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 84px 96px;
+    gap: 12px;
+    align-items: center;
+    height: 52px;
+    padding: 0 8px;
+    border-radius: var(--ss-radius-md);
+    box-shadow: inset 0 -1px 0 var(--ss-line-faint);
+    transition: background-color 0.5s ease;
+  }
+
+  & .kc-tr[data-flag='risk'] {
+    background: var(--ss-warning-soft);
+  }
+
+  & .kc-th {
+    height: 34px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ss-text-faint);
+  }
+
+  & .kc-person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  & .kc-person-text {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  & .kc-name {
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.3;
+    color: var(--ss-text-strong);
+  }
+
+  & .kc-meter {
+    width: 96px;
+  }
+
+  & .kc-cell,
+  & .kc-quiet {
+    font-size: 12.5px;
+    color: var(--ss-text);
+  }
+
+  & .kc-quiet {
+    color: var(--ss-text-faint);
+  }
+
+  & .kc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: var(--ss-radius-pill);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  & .kc-pill[data-tone='risk'] {
+    background: var(--ss-warning-soft);
+    color: var(--ss-warning-text);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ss-warning) 35%, transparent);
+  }
+
+  & .kc-pill[data-tone='booked'] {
+    background: var(--ss-accent-soft);
+    color: var(--ss-accent-text);
+  }
+
+  /* ---- Copilot ---- */
+
+  & .kc-copilot {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 0;
+    height: 100%;
+    box-shadow: inset 1px 0 0 var(--ss-line-faint);
+    background: var(--ss-canvas);
+    /* The composer ends 28px above the stage's foot; the window runs on below */
+    padding: 0 16px 112px;
+  }
+
+  /* A plain window's body has no fixed height, so the panel takes the
+     window's height less its 38px bar */
+  & .kc-win--compact .kc-copilot {
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 482px;
+    box-shadow: none;
+    padding-bottom: 92px;
+  }
+
+  & .kc-co-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0 8px;
+  }
+
+  & .kc-win--compact .kc-co-head {
+    display: none;
+  }
+
+  & .kc-co-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ss-text-strong);
+  }
+
+  & .kc-icon-btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--ss-radius-sm);
+    color: var(--ss-icon);
+  }
+
+  & .kc-thread {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    min-height: 0;
+    padding-bottom: 14px;
+    overflow: hidden;
+  }
+
+  & .kc-past {
+    display: grid;
+    gap: 8px;
+  }
+
+  & .kc-past-q {
+    justify-self: end;
+  }
+
+  & .kc-q {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  & .kc-q .ss-text {
+    max-width: 84%;
+    padding: 8px 12px;
+    border-radius: 14px 14px 4px 14px;
+    background: var(--ss-accent);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+
+  & .kc-thinking {
+    font-size: 12.5px;
+    color: var(--ss-text-faint);
+  }
+
+  & .kc-stream {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ss-text-strong);
+  }
+
+  & .kc-card {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--ss-radius-lg);
+    background: var(--ss-surface);
+    box-shadow: var(--ss-shadow-card);
+  }
+
+  & .kc-card-who {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  & .kc-card-text {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  & .kc-card-name {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ss-text-strong);
+  }
+
+  & .kc-card-sub {
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--ss-text);
+  }
+
+  & .kc-btn {
+    display: grid;
+    place-items: center;
+    height: 34px;
+    border-radius: var(--ss-radius-md);
+    background: var(--ss-accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+  }
+
+  & .kc-btn[data-hover] {
+    background: var(--ss-accent-text);
+  }
+
+  & .kc-btn[data-on] {
+    background: var(--ss-success);
+  }
+
+  & .kc-btn .ss-states > * {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  & .kc-composer .ss-field__box {
+    background: var(--ss-surface);
+  }
+
+  & .kc-send {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-right: -4px;
+    border-radius: var(--ss-radius-sm);
+    background: var(--ss-ink-1);
+    color: var(--ss-icon-faint);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  & .kc-send[data-on] {
+    background: var(--ss-accent);
+    color: #fff;
+  }
+}

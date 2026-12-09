@@ -1,0 +1,21 @@
+/* The hero demo's slot: the intro's column width, close under the intro. */
+.stage-home-hero {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--max-width-container, 960px);
+  margin: -2em auto 0;
+}
+
+@media (max-width: 800px) {
+  .stage-home-hero {
+    margin-top: 0;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+
+  .work-bento {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}

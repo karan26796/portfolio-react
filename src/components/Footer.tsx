@@ -95,7 +95,7 @@ const Footer: React.FC = () => {
   const commitSummary =
     loading || failed || !activity
       ? "@karan26796"
-      : `${activity.totalCommits} commits / 6 months`;
+      : `${activity.totalCommits} contributions / 6 months`;
 
   return (
     // The shell bounds how far the footer rides over the page — see

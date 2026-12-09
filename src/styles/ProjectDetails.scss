@@ -675,6 +675,372 @@
         }
     }
 
+    // The old award program flow, drawn as a chart in its own panel: each
+    // step a card on a rail of down arrows, and whatever that step locked
+    // set to its right in red, pointed at by a dashed connector.
+    .restriction-flow {
+        --lock-color: #cf222e;
+
+        :root[data-theme="dark"] & {
+            --lock-color: #ff7b72;
+        }
+
+        --lock-bg: color-mix(in srgb, var(--lock-color) 7%, var(--card-bg));
+        --lock-border: color-mix(in srgb, var(--lock-color) 28%, transparent);
+        --rail-color: color-mix(in srgb, var(--tertiary-text) 55%, transparent);
+        --grid-line: color-mix(in srgb, var(--border-color) 55%, transparent);
+        --flow-gap: 1.6em;
+        // Centre of a step's icon tile, measured from the row's left edge.
+        --rail-x: 1.55em;
+        --connector: 3em;
+
+        margin: 1.5em 0 2em;
+        padding: 1.75em 2em 2em;
+        border-radius: var(--radius-card, 16px);
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-color-high);
+        background-image:
+            linear-gradient(var(--grid-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+        background-size: 24px 24px;
+        background-position: -1px -1px;
+
+        .flow-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75em 1.5em;
+            margin-bottom: 1.5em;
+        }
+
+        .flow-title {
+            font-size: 0.8em;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--tertiary-text);
+        }
+
+        .flow-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1em;
+            font-size: 0.8em;
+            color: var(--secondary-text);
+
+            span {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.45em;
+
+                &::before {
+                    content: "";
+                    width: 0.85em;
+                    height: 0.85em;
+                    border-radius: 0.25em;
+                }
+            }
+
+            .legend-step::before {
+                background: var(--card-bg);
+                border: 1px solid var(--border-color);
+            }
+
+            .legend-wait::before {
+                background: var(--lock-bg);
+                border: 1px dashed var(--lock-color);
+            }
+
+            .legend-lock::before {
+                background: var(--lock-color);
+            }
+        }
+
+        .flow-rows {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: var(--flow-gap);
+        }
+
+        .flow-row {
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+            align-items: center;
+            column-gap: var(--connector);
+
+            // The rail into the next step, drawn by each row so it stops at
+            // the last step even when locks sit under it on a phone. It
+            // starts behind this row's card, which is opaque, so only the
+            // stretch below the card shows.
+            &:not(:last-child)::before {
+                content: "";
+                position: absolute;
+                left: var(--rail-x);
+                top: 1.5em;
+                bottom: calc(-1 * var(--flow-gap) + 2px);
+                border-left: 1.5px solid var(--rail-color);
+                transform: translateX(-50%);
+            }
+
+            // The arrowhead landing on the next step.
+            &:not(:last-child)::after {
+                content: "";
+                position: absolute;
+                left: var(--rail-x);
+                top: calc(100% + var(--flow-gap) - 8px);
+                width: 6px;
+                height: 6px;
+                border-right: 1.5px solid var(--rail-color);
+                border-bottom: 1.5px solid var(--rail-color);
+                transform: translateX(-50%) rotate(45deg);
+            }
+        }
+
+        .flow-step {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.75em;
+            padding: 0.5em 1em 0.5em 0.5em;
+            border-radius: 0.75em;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+            font-size: 0.92em;
+            font-weight: 500;
+            line-height: 1.35;
+            color: var(--primary-text);
+
+            &.is-wait {
+                background: var(--lock-bg);
+                border: 1px dashed var(--lock-color);
+                color: var(--lock-color);
+
+                .flow-icon {
+                    background: color-mix(in srgb, var(--lock-color) 12%, transparent);
+                }
+            }
+        }
+
+        .flow-icon {
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            width: 2.1em;
+            height: 2.1em;
+            border-radius: 0.55em;
+            background: color-mix(in srgb, var(--highlight-color) 10%, transparent);
+            font-size: 0.95em;
+        }
+
+        .flow-locks {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.4em;
+
+            // Dashed connector from the step, ending in an arrowhead.
+            &::before {
+                content: "";
+                position: absolute;
+                right: 100%;
+                top: 50%;
+                width: calc(var(--connector) - 0.5em);
+                margin-right: 0.35em;
+                border-top: 1.5px dashed var(--lock-border);
+            }
+
+            &::after {
+                content: "";
+                position: absolute;
+                right: calc(100% + 0.4em);
+                top: 50%;
+                width: 6px;
+                height: 6px;
+                border-right: 1.5px solid var(--lock-border);
+                border-top: 1.5px solid var(--lock-border);
+                transform: translateY(-50%) rotate(45deg);
+            }
+        }
+
+        .flow-lock {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45em;
+            padding: 0.4em 0.75em;
+            border-radius: 0.5em;
+            background: var(--lock-bg);
+            border: 1px solid var(--lock-border);
+            color: var(--lock-color);
+            font-size: 0.82em;
+            font-weight: 500;
+            line-height: 1.35;
+
+            &::before {
+                content: "";
+                flex-shrink: 0;
+                width: 1em;
+                height: 1em;
+                background: currentColor;
+                -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='11' width='15' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='11' width='15' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+            }
+        }
+
+        // One column: what a step locked drops under it, indented past the
+        // rail, and the sideways connector goes.
+        @media (max-width: 768px) {
+            padding: 1.25em 1em 1.5em;
+
+            .flow-row {
+                grid-template-columns: 1fr;
+                row-gap: 0.5em;
+            }
+
+            .flow-locks {
+                padding-left: calc(var(--rail-x) + 1.25em);
+
+                &::before,
+                &::after {
+                    display: none;
+                }
+            }
+        }
+    }
+
+    // Customer-call insights as a two-up grid of cards, emoji first.
+    .insight-cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1em;
+        margin-top: 1.5em;
+        padding-left: var(--text-inset);
+        padding-right: var(--text-inset);
+
+        @media (max-width: 768px) {
+            grid-template-columns: 1fr;
+        }
+
+        .insight-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65em;
+            padding: 1em 1.15em;
+            border-radius: 0.75em;
+            background: var(--bg-color-high);
+            border: 1px solid var(--border-color);
+            line-height: 1.4;
+
+            .insight-emoji {
+                flex-shrink: 0;
+            }
+        }
+    }
+
+    // Who the research calls covered, as a compact table.
+    .sample-table {
+        margin: 1.5em 0;
+        padding-left: var(--text-inset);
+        padding-right: var(--text-inset);
+        overflow-x: auto;
+
+        table {
+            width: 100%;
+            padding: 0;
+            border-collapse: collapse;
+            font-size: 0.88em;
+            line-height: 1.4;
+        }
+
+        th,
+        td {
+            padding: 0.6em 0.8em;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-size: 0.85em;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--tertiary-text);
+            white-space: nowrap;
+        }
+
+        td {
+            color: var(--secondary-text);
+        }
+    }
+
+    // The dynamic CTA: each program state and the label the primary button
+    // carries in it, left to right, wrapping to a column on a phone.
+    .cta-flow {
+        display: flex;
+        gap: 0.5em;
+        margin: 1.5em 0 2em;
+        padding: 1.25em;
+        border-radius: var(--radius-card, 16px);
+        border: 1px solid var(--border-color);
+        background: var(--bg-color-high);
+
+        @media (max-width: 768px) {
+            flex-direction: column;
+        }
+
+        .cta-step {
+            position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6em;
+            min-width: 0;
+
+            &:not(:last-child)::after {
+                content: "→";
+                position: absolute;
+                right: -0.55em;
+                bottom: 0.55em;
+                font-size: 0.85em;
+                color: var(--tertiary-text);
+
+                @media (max-width: 768px) {
+                    display: none;
+                }
+            }
+        }
+
+        .cta-state {
+            font-size: 0.75em;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--tertiary-text);
+        }
+
+        .cta-label {
+            align-self: flex-start;
+            padding: 0.45em 0.85em;
+            border-radius: 0.5em;
+            background: var(--highlight-color);
+            color: var(--bg-color);
+            font-size: 0.85em;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .is-done .cta-label {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--secondary-text);
+        }
+    }
+
     .stories {
         width: 100%;
         border-radius: 0.75em;

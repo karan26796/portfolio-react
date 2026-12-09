@@ -55,7 +55,12 @@ function vercelApiDevPlugin(): Plugin {
 
       server.middlewares.use(async (req, res, next) => {
         const pathname = req.url?.split('?')[0];
-        if (pathname !== '/api/chat') {
+        const routes: Record<string, string> = {
+          '/api/chat': 'api/chat.ts',
+          '/api/github-contributions': 'api/github-contributions.ts',
+        };
+        const file = pathname ? routes[pathname] : undefined;
+        if (!file) {
           return next();
         }
 
@@ -72,7 +77,7 @@ function vercelApiDevPlugin(): Plugin {
             }
           }
 
-          const mod = await devServer.ssrLoadModule(resolve(process.cwd(), 'api/chat.ts'));
+          const mod = await devServer.ssrLoadModule(resolve(process.cwd(), file));
           const handler = mod.default as (
             req: IncomingMessage & { body?: unknown },
             res: VercelLikeResponse
@@ -80,7 +85,7 @@ function vercelApiDevPlugin(): Plugin {
 
           await handler(req, createVercelResponse(res));
         } catch (error) {
-          console.error('[vercel-api-dev] /api/chat error:', error);
+          console.error(`[vercel-api-dev] ${pathname} error:`, error);
           if (!res.headersSent) {
             res.statusCode = 500;
             res.setHeader('Content-Type', 'application/json');

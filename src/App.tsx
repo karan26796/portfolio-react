@@ -24,6 +24,9 @@ import RightSidebar from "./components/RightSidebar";
 import ResumePopup from "./pages/ResumePopup";
 import "./styles/AboutRedirect.scss";
 import "./styles/dottedBoard.scss";
+import KekaCopilot from "./stageshow/home/KekaCopilot";
+import WorkBento from "./stageshow/home/WorkBento";
+import "./stageshow/home/home.css";
 
 import kritika from './utils/testimonials/pfp-02.jpg';
 import malavika from './utils/testimonials/pfp-03.jpg';
@@ -76,6 +79,17 @@ const CanvasSpike = React.lazy(() => import("./pages/CanvasSpike"));
  * one flag if it is worth another look.
  */
 const SITE_DOT_GRID = false;
+
+/**
+ * The home page built from Stageshow product shots (src/stageshow/home): the
+ * Keka copilot demo under the intro, and selected work as a bento grid above
+ * the scrolling project list. `false` brings the old page back exactly as it
+ * was.
+ */
+const STAGESHOW_HOME = false;
+
+/** The "Selected work" bento grid. Hidden for now; `true` brings it back. */
+const SHOW_WORK_BENTO = false;
 
 const App: React.FC = () => {
   useEffect(() => {
@@ -291,7 +305,17 @@ const HomePage: React.FC = () => {
       <div className="home-main-content">
         <div data-accent={HERO_ACCENT}>
           <HeaderWithCarousel />
+          {STAGESHOW_HOME && (
+            <div className="stage-home-hero">
+              <KekaCopilot />
+            </div>
+          )}
         </div>
+        {STAGESHOW_HOME && SHOW_WORK_BENTO && (
+          <div data-accent={HERO_ACCENT}>
+            <WorkBento />
+          </div>
+        )}
         {loading ? (
           <ProjectListSkeleton />
         ) : (

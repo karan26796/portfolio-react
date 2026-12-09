@@ -1,0 +1,12 @@
+/* Keka HR's look, shared by every Keka stage on the home page: its indigo
+   (the accent the engagement-agent case study already uses), white working
+   surfaces on a cool gray app ground, 8px controls. */
+.keka-look .ss-stage {
+  --ss-accent: #4f46e5;
+  --ss-accent-2: #6366f1;
+  --ss-accent-soft: rgba(79, 70, 229, 0.14);
+  --ss-accent-text: #4338ca;
+  --ss-radius-md: 8px;
+  --ss-radius-lg: 12px;
+  --ss-control: 36px;
+}
