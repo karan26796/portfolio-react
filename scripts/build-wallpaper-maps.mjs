@@ -33,6 +33,10 @@ const PLACES = {
   4: { name: "Serolsar Lake", lat: 31.5375, lng: 77.4167, span: 0.0028, feature: "way/310175044" },
   5: { name: "Dhanushkodi", lat: 9.175, lng: 79.42, span: 0.1 },
   9: { name: "Kaza", lat: 32.2276, lng: 78.0718, span: 0.014 },
+  44: { name: "Honcho Street", lat: 35.493, lng: 138.8041, span: 0.008 },
+  45: { name: "Lake Kawaguchi", lat: 35.512, lng: 138.755, span: 0.06, feature: "relation/2313174" },
+  46: { name: "Fushimi Inari", lat: 34.9671, lng: 135.7745, span: 0.012 },
+  47: { name: "Palais Garnier", lat: 48.872, lng: 2.3317, span: 0.006, feature: "way/54667456" },
 };
 
 const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];

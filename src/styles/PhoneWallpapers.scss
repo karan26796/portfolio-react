@@ -5,13 +5,16 @@
   --pw-muted: var(--tertiary-text, #6e7781);
   // The phone, outside edge to outside edge, fitted to the window with room
   // left below it for the thumbnails.
-  --pw-phone-w: min(330px, 80vw, calc((100svh - 230px) / 2.1667));
-  --pw-phone-h: calc(var(--pw-phone-w) * 2.1667);
+  --pw-aspect: 2.1667; // height ÷ width
+  --pw-phone-w: min(330px, 80vw, calc((100svh - 230px) / var(--pw-aspect)));
+  --pw-phone-h: calc(var(--pw-phone-w) * var(--pw-aspect));
   --pw-bezel: 8px;
   --pw-radius: calc(var(--pw-phone-w) * 0.17);
   --pw-screen-w: calc(var(--pw-phone-w) - 2 * var(--pw-bezel));
   --pw-screen-h: calc(var(--pw-phone-h) - 2 * var(--pw-bezel));
   --pw-screen-r: calc(var(--pw-radius) - var(--pw-bezel));
+  // The round info and download buttons.
+  --pw-btn: max(40px, calc(var(--pw-phone-w) * 0.17));
 
   display: flex;
   flex-direction: column;
@@ -21,6 +24,70 @@
   box-sizing: border-box;
   background: var(--bg-color, #f5f4ef);
   color: var(--pw-text);
+
+  // On a phone, a phone inside a phone is one too many: no frame, and the
+  // wallpaper itself as large as the screen allows, a little less tall than
+  // a lock screen so the squares still fit beneath it.
+  @media (max-width: 600px) {
+    --pw-aspect: 1.75;
+    --pw-phone-w: min(88vw, calc((100svh - 240px) / var(--pw-aspect)));
+    --pw-bezel: 0px;
+    --pw-radius: 22px;
+    // Smaller circles; the icons in them stay the same size.
+    --pw-btn: 44px;
+
+    padding-top: 1.75em;
+    padding-bottom: calc(1em + env(safe-area-inset-bottom, 0px));
+    // Exactly one screen below the tab bar, so the squares can sit on its
+    // bottom edge.
+    min-height: calc(100svh - 3.5em);
+
+    // The wallpaper takes whatever height is left between the top and the
+    // squares, however tall the screen, so there's never a gap above them.
+    .pw-stage {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: calc(var(--pw-phone-w) * 1.3);
+    }
+
+    .pw-track {
+      top: 0;
+      bottom: 0;
+      height: auto;
+    }
+
+    .pw-phone {
+      height: 100%;
+    }
+
+    // A smaller clock: without a phone around it, the lock-screen size read
+    // as a headline over the photo.
+    .pw-lock {
+      padding-top: 12%;
+    }
+
+    .pw-lock__date {
+      font-size: calc(var(--pw-screen-w) * 0.045);
+    }
+
+    .pw-lock__time {
+      font-size: calc(var(--pw-screen-w) * 0.19);
+    }
+
+    .pw-phone {
+      border: 0;
+      box-shadow: none;
+    }
+
+    .pw-island,
+    .pw-homebar {
+      display: none;
+    }
+
+    .pw-track > * {
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+  }
 }
 
 /* ----------------------------------------------------------------- stage */
@@ -141,10 +208,8 @@
   bottom: 4.5%;
   display: grid;
   place-items: center;
-  width: calc(var(--pw-phone-w) * 0.17);
-  height: calc(var(--pw-phone-w) * 0.17);
-  min-width: 40px;
-  min-height: 40px;
+  width: var(--pw-btn);
+  height: var(--pw-btn);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -192,7 +257,7 @@
 
 // The info button sits just left of the download button, same size and glass.
 .pw-info {
-  right: calc(7% + max(40px, var(--pw-phone-w) * 0.17) + 10px);
+  right: calc(7% + var(--pw-btn) + 10px);
 }
 
 /* ---------------------------------------------------------- flip card */
@@ -267,6 +332,10 @@
     overflow: hidden;
     background: #e8e6df;
 
+    // A place with no map drawn yet shows only its details.
+    &:empty {
+      display: none;
+    }
   }
 
   &__text {
@@ -345,7 +414,7 @@
   align-items: center;
   gap: 8px;
   height: 64px;
-  margin: 1.4em 0 0;
+  margin: 0.6em 0 0;
   padding: 0 1em;
 
   li {
@@ -411,7 +480,7 @@
 }
 
 .pw-place {
-  margin: 0.9em 0 0;
+  margin: 1.2em 0 0;
   min-height: 1.4em;
   font-size: 0.95em;
   font-weight: 600;

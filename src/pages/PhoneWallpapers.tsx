@@ -32,10 +32,50 @@ const ALL = Object.keys(LOCATIONS).map(Number).sort((a, b) => a - b);
 /**
  * Only photos already shaped for a phone: tall portraits, 2:3 or narrower.
  * Squarer portraits (4:5) and landscapes would lose too much of themselves
- * to a phone's crop. Add a tall photo to Gallery.tsx and it shows up here.
+ * to a phone's crop. Add a tall photo to Gallery.tsx and it shows up here;
+ * add a photo to WALLPAPER_ONLY below to have it here and not in the gallery.
  */
 const MAX_PHONE_RATIO = 0.7;
-export const PHONE_WALLPAPERS = ALL.filter((n) => ratio(n) <= MAX_PHONE_RATIO);
+
+/**
+ * Photos that are wallpapers only, not part of the travel gallery: in
+ * public/gallery/<n>.webp like the rest, named here. Always included,
+ * whatever their shape.
+ */
+const WALLPAPER_ONLY: Record<number, string> = {
+  44: "Mt Fuji, Japan",
+  45: "Lake Kawaguchi, Japan",
+  46: "Fushimi Inari, Kyoto, Japan",
+  47: "Palais Garnier, Paris, France",
+  48: "Tokyo skyline, Japan",
+  49: "Hillside house in the forest",
+};
+
+/** Wallpaper names that differ from the gallery's captions: every
+ *  wallpaper names its country. */
+const RENAMED: Record<number, string> = {
+  2: "Chandratal lake, Himachal, India",
+  3: "Langza, Spiti Valley, India",
+  4: "Serolsar lake trek, Himachal, India",
+  5: "Dhanushkodi, Tamil Nadu, India",
+  9: "Kaza, Spiti Valley, India",
+};
+
+/** Every wallpaper's name. */
+const NAMES: Record<number, string> = { ...LOCATIONS, ...WALLPAPER_ONLY, ...RENAMED };
+
+const phoneShaped = ALL.filter((n) => ratio(n) <= MAX_PHONE_RATIO);
+/** The Japan photos, newest, come in third: the carousel opens on the
+ *  third wallpaper, so it opens on Mt Fuji. */
+const JAPAN = [44, 45, 46, 48];
+export const PHONE_WALLPAPERS = [
+  ...phoneShaped.slice(0, 2),
+  ...JAPAN,
+  ...phoneShaped.slice(2),
+  ...Object.keys(WALLPAPER_ONLY)
+    .map(Number)
+    .filter((n) => !JAPAN.includes(n)),
+];
 
 /** Everything, for whoever asks for it: the phone-shaped ones first, then the
  *  rest, centre-cropped by the phone like any wallpaper would be. */
@@ -75,7 +115,12 @@ const morphTo = (navigate: NavigateFunction, to: string) => {
 
 const morphName = (n: number) => ({ viewTransitionName: `wp-${n}` }) as React.CSSProperties;
 
-const place = (n: number) => (LOCATIONS[n] ?? "").split(",")[0].trim();
+/** The caption under the squares: the place and its country, e.g.
+ *  "Mt Fuji, Japan" or "Kaza, India", leaving out the region in between. */
+const place = (n: number) => {
+  const parts = (NAMES[n] ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  return parts.length > 1 ? `${parts[0]}, ${parts[parts.length - 1]}` : parts[0] ?? "";
+};
 
 /* ---------------------------------------------------------------- wash */
 
@@ -375,7 +420,7 @@ export const PhoneCarousel: React.FC = () => {
               key={n}
               className={i === active ? "is-active" : undefined}
               src={photoUrl(n)}
-              alt={i === active ? LOCATIONS[n] : ""}
+              alt={i === active ? NAMES[n] : ""}
               // With every photo in the strip, only the ones near the phone
               // load up front; the rest load as the strip comes to them.
               loading={Math.abs(i - active) <= 2 ? "eager" : "lazy"}
@@ -395,7 +440,7 @@ export const PhoneCarousel: React.FC = () => {
               <div
                 className="pw-card__back"
                 role="dialog"
-                aria-label={`About ${LOCATIONS[current]}`}
+                aria-label={`About ${NAMES[current]}`}
               >
                 <div className="pw-card__map">
                   <React.Suspense fallback={null}>
@@ -431,7 +476,7 @@ export const PhoneCarousel: React.FC = () => {
               type="button"
               className={`pw-info${flipped ? " is-on" : ""}`}
               onClick={() => flip(!flipped)}
-              aria-label={flipped ? "Back to the wallpaper" : `About ${LOCATIONS[current]}`}
+              aria-label={flipped ? "Back to the wallpaper" : `About ${NAMES[current]}`}
               aria-expanded={flipped}
               title={flipped ? "Back" : "About this photo"}
             >
@@ -443,7 +488,7 @@ export const PhoneCarousel: React.FC = () => {
             className="pw-save"
             onClick={save}
             disabled={saving}
-            aria-label={`Download ${LOCATIONS[current]} wallpaper`}
+            aria-label={`Download ${NAMES[current]} wallpaper`}
             title={counts ? `Download · ${downloadsLabel(counts[current] ?? 0)}` : "Download"}
           >
             <DownloadGlyph />
@@ -452,11 +497,11 @@ export const PhoneCarousel: React.FC = () => {
         </div>
       </div>
 
-      <ThumbStrip set={set} active={active} onPick={goTo} />
-
       <p className="pw-place" aria-live="polite">
         {place(current)}
       </p>
+
+      <ThumbStrip set={set} active={active} onPick={goTo} />
     </section>
   );
 };
@@ -490,7 +535,7 @@ const ThumbStrip: React.FC<{ set: number[]; active: number; onPick: (i: number) 
               type="button"
               className={`pw-thumb pw-thumb--d${d}`}
               onClick={() => onPick(i)}
-              aria-label={LOCATIONS[n]}
+              aria-label={NAMES[n]}
               aria-current={i === active}
             >
               <img src={photoUrl(n)} alt="" draggable={false} style={morphName(n)} />
@@ -533,7 +578,7 @@ export const PhoneWallpaperGrid: React.FC = () => {
             <button
               type="button"
               onClick={() => morphTo(navigate, `/wallpapers?p=${n}`)}
-              aria-label={`Open ${LOCATIONS[n]}`}
+              aria-label={`Open ${NAMES[n]}`}
             >
               <img src={photoUrl(n)} alt="" loading={i < 12 ? "eager" : "lazy"} style={morphName(n)} />
             </button>
