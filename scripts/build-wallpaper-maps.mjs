@@ -83,11 +83,20 @@ function build(place, data) {
   const y = (la) => SIZE / 2 - ((la - lat) / span) * SIZE;
   const pt = (p) => [Math.round(x(p.lon) * 10) / 10, Math.round(y(p.lat) * 10) / 10];
 
+  // Keeps the file small in busy towns: shapes wholly outside the square,
+  // and areas too small to see (most buildings in a city), are left out,
+  // and points closer than STEP to the last one kept are dropped.
+  const STEP = 1.2;
   const toPath = (pts, close) => {
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    if (x1 < -10 || x0 > SIZE + 10 || y1 < -10 || y0 > SIZE + 10) return "";
+    if (close && Math.max(x1 - x0, y1 - y0) < 3) return "";
     const out = [];
     let last = null;
     for (const p of pts) {
-      if (last && Math.abs(p[0] - last[0]) < 0.6 && Math.abs(p[1] - last[1]) < 0.6) continue;
+      if (last && Math.abs(p[0] - last[0]) < STEP && Math.abs(p[1] - last[1]) < STEP) continue;
       out.push(p);
       last = p;
     }

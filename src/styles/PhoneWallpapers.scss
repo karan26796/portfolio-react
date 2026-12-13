@@ -30,7 +30,9 @@
   // a lock screen so the squares still fit beneath it.
   @media (max-width: 600px) {
     --pw-aspect: 1.75;
-    --pw-phone-w: min(88vw, calc((100svh - 240px) / var(--pw-aspect)));
+    // As wide as the screen allows; the height then fills what's left (see
+    // .pw-stage below), so the browser's toolbars never narrow it.
+    --pw-phone-w: 88vw;
     --pw-bezel: 0px;
     --pw-radius: 22px;
     // Smaller circles; the icons in them stay the same size.
@@ -38,16 +40,18 @@
 
     padding-top: 1.75em;
     padding-bottom: calc(1em + env(safe-area-inset-bottom, 0px));
-    // Exactly one screen below the tab bar, so the squares can sit on its
-    // bottom edge.
+    // Exactly one screen below the tab bar, so the squares sit on its
+    // bottom edge: the height that's visible now (dvh), which in Safari is
+    // more than the smallest it can be (svh) once its toolbar shrinks.
     min-height: calc(100svh - 3.5em);
+    min-height: calc(100dvh - 3.5em);
 
     // The wallpaper takes whatever height is left between the top and the
     // squares, however tall the screen, so there's never a gap above them.
     .pw-stage {
       flex: 1 1 auto;
       height: auto;
-      min-height: calc(var(--pw-phone-w) * 1.3);
+      min-height: calc(var(--pw-phone-w) * 1.1);
     }
 
     .pw-track {
@@ -84,7 +88,7 @@
       display: none;
     }
 
-    .pw-track > * {
+    .pw-slide > img {
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
     }
   }
@@ -125,19 +129,26 @@
     cursor: grabbing;
   }
 
+  // The slide: a fixed, screen-sized box the strip snaps to.
   > * {
     flex: 0 0 var(--pw-screen-w);
     width: var(--pw-screen-w);
     height: 100%;
-    object-fit: cover;
-    border-radius: var(--pw-screen-r);
     // Snap points without a forced stop at each: a flick carries on past as
     // many photos as its speed takes it, then settles on one.
     scroll-snap-align: center;
+  }
+
+  // The photo in it. Outside the frame, each step away is smaller and
+  // fainter than the one before; the scale, pull and fade are set per frame
+  // as the strip moves (see paint() in PhoneWallpapers.tsx).
+  > * > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--pw-screen-r);
     user-select: none;
-    // Outside the frame, each step away is smaller and fainter than the one
-    // before; the scale, pull and fade are set per frame as the strip moves
-    // (see paint() in PhoneWallpapers.tsx).
     will-change: transform, opacity;
     background: #e6e3dc;
   }
@@ -409,6 +420,10 @@
 
 .pw-thumbs {
   list-style: none;
+  // Sideways drags here move the wallpapers (see onThumbsDown), so the
+  // browser keeps only the up-and-down page scroll for itself.
+  touch-action: pan-y;
+  user-select: none;
   display: flex;
   justify-content: center;
   align-items: center;

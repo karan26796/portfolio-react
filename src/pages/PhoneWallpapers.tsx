@@ -237,8 +237,10 @@ export const PhoneCarousel: React.FC = () => {
       // wider the further out you go. Pull it in by however much the slides
       // between it and the phone have shrunk, so the gaps stay even.
       const pull = w * SHRINK * (u * u) / 2 + w * SHRINK * MAX_STEPS * Math.max(0, Math.abs(t) - MAX_STEPS);
-      item.style.transform = `translateX(${(-Math.sign(t) * pull).toFixed(1)}px) scale(${scale.toFixed(3)})`;
-      item.style.opacity = (1 - FADE * u).toFixed(3);
+      const photo = item.firstElementChild as HTMLElement | null;
+      if (!photo) return;
+      photo.style.transform = `translateX(${(-Math.sign(t) * pull).toFixed(1)}px) scale(${scale.toFixed(3)})`;
+      photo.style.opacity = (1 - FADE * u).toFixed(3);
     });
     setActive(nearestIndex(track));
   }, []);
@@ -325,6 +327,65 @@ export const PhoneCarousel: React.FC = () => {
     const slide = (track.firstElementChild as HTMLElement | null)?.offsetWidth ?? 300;
     const throwPx = still ? 0 : Math.max(-3 * slide, Math.min(3 * slide, -d.v * 350));
     scrollToIndex(nearestIndex(track, track.scrollLeft + throwPx));
+  };
+
+  // Swiping across the squares moves the wallpapers too: a square's width
+  // of drag is one wallpaper, and a flick carries on the way it does on the
+  // wallpapers themselves. A tap without a drag still picks that square.
+  const THUMB_STEP = 58; // one square and the gap after it, in px
+  const thumbDrag = useRef<{ x: number; left: number; moved: number; lastX: number; lastT: number; v: number; scale: number } | null>(null);
+  const thumbDragged = useRef(false);
+  const onThumbsDown = (e: React.PointerEvent) => {
+    const track = trackRef.current;
+    if (!track || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const slide = (track.firstElementChild as HTMLElement | null)?.offsetWidth ?? 300;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    thumbDrag.current = {
+      x: e.clientX,
+      left: track.scrollLeft,
+      moved: 0,
+      lastX: e.clientX,
+      lastT: performance.now(),
+      v: 0,
+      scale: (slide + gap) / THUMB_STEP,
+    };
+    thumbDragged.current = false;
+    const move = (ev: PointerEvent) => {
+      const d = thumbDrag.current;
+      if (!d || !trackRef.current) return;
+      const dx = ev.clientX - d.x;
+      d.moved = Math.max(d.moved, Math.abs(dx));
+      if (d.moved <= 4) return;
+      if (!thumbDragged.current) {
+        thumbDragged.current = true;
+        flip(false, true);
+        trackRef.current.classList.add("is-dragging");
+      }
+      const t = performance.now();
+      d.v = d.v * 0.5 + ((ev.clientX - d.lastX) / Math.max(1, t - d.lastT)) * 0.5;
+      d.lastX = ev.clientX;
+      d.lastT = t;
+      trackRef.current.scrollLeft = d.left - dx * d.scale;
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      const d = thumbDrag.current;
+      const tr = trackRef.current;
+      thumbDrag.current = null;
+      // The click that ends a drag is ignored; any after it counts again.
+      setTimeout(() => (thumbDragged.current = false), 0);
+      if (!d || !tr || !thumbDragged.current) return;
+      tr.classList.remove("is-dragging");
+      const slide = (tr.firstElementChild as HTMLElement | null)?.offsetWidth ?? 300;
+      const still = performance.now() - d.lastT > 80;
+      const throwPx = still ? 0 : Math.max(-3 * slide, Math.min(3 * slide, -d.v * d.scale * 250));
+      scrollToIndex(nearestIndex(tr, tr.scrollLeft + throwPx));
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
   };
 
   const now = useClock();
@@ -416,20 +477,24 @@ export const PhoneCarousel: React.FC = () => {
           onPointerLeave={endDrag}
         >
           {set.map((n, i) => (
-            <img
-              key={n}
-              className={i === active ? "is-active" : undefined}
-              src={photoUrl(n)}
-              alt={i === active ? NAMES[n] : ""}
-              // With every photo in the strip, only the ones near the phone
-              // load up front; the rest load as the strip comes to them.
-              loading={Math.abs(i - active) <= 2 ? "eager" : "lazy"}
-              draggable={false}
-              onClick={() => {
-                if (justDragged.current) return;
-                if (i !== active) goTo(i);
-              }}
-            />
+            // Each photo sits in a plain slide that never moves on its own:
+            // the strip snaps to the slides, and only the photo inside
+            // shrinks and fades. Safari snaps to where things are drawn, so
+            // snapping to the shrinking photos themselves left it off-centre.
+            <div key={n} className={`pw-slide${i === active ? " is-active" : ""}`}>
+              <img
+                src={photoUrl(n)}
+                alt={i === active ? NAMES[n] : ""}
+                // With every photo in the strip, only the ones near the phone
+                // load up front; the rest load as the strip comes to them.
+                loading={Math.abs(i - active) <= 2 ? "eager" : "lazy"}
+                draggable={false}
+                onClick={() => {
+                  if (justDragged.current) return;
+                  if (i !== active) goTo(i);
+                }}
+              />
+            </div>
           ))}
         </div>
 
@@ -497,7 +562,14 @@ export const PhoneCarousel: React.FC = () => {
         </div>
       </div>
 
-      <ThumbStrip set={set} active={active} onPick={goTo} />
+      <ThumbStrip
+        set={set}
+        active={active}
+        onPick={(i) => {
+          if (!thumbDragged.current) goTo(i);
+        }}
+        onPointerDown={onThumbsDown}
+      />
 
       <p className="pw-place" aria-live="polite">
         {place(current)}
@@ -515,17 +587,18 @@ const THUMB_WINDOW = 5;
  * a size smaller. The five slide along with the phone, so as you move,
  * squares leave at one end and the next photos arrive at the other.
  */
-const ThumbStrip: React.FC<{ set: number[]; active: number; onPick: (i: number) => void }> = ({
-  set,
-  active: rawActive,
-  onPick,
-}) => {
+const ThumbStrip: React.FC<{
+  set: number[];
+  active: number;
+  onPick: (i: number) => void;
+  onPointerDown?: (e: React.PointerEvent) => void;
+}> = ({ set, active: rawActive, onPick, onPointerDown }) => {
   // On the end card, the strip rests on the last photo.
   const active = Math.min(rawActive, set.length - 1);
   const start = Math.max(0, Math.min(active - Math.floor(THUMB_WINDOW / 2), set.length - THUMB_WINDOW));
   const shown = set.slice(start, start + THUMB_WINDOW);
   return (
-    <ul className="pw-thumbs" aria-label="Wallpapers">
+    <ul className="pw-thumbs" aria-label="Wallpapers" onPointerDown={onPointerDown}>
       {shown.map((n, j) => {
         const i = start + j;
         const d = Math.min(2, Math.abs(i - active));
