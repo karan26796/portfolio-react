@@ -162,7 +162,23 @@ That's the thing with progress — we want to build the best experience for our 
     number: 8,
     title: "When conversations become competitions",
     date: "2026-12-09",
-    url: "https://www.linkedin.com/pulse/when-conversations-become-competitions-karan-kapoor-cpjec/",
+    body: `Something I've been noticing about friendships that have lasted versus those that haven't is how people approach conversations.
+
+Some people have this constant urge to be right or correct you, even when there's really no need. I call them the know-it-alls.
+
+Having a conversation with them can get exhausting. Every time you say something, there's a correction coming from the other end. Eventually, you start wondering, "Do I even need to say this?"
+
+It takes away from the randomness and banter that make conversations enjoyable. You become conscious of what you're saying instead of just letting the conversation flow.
+
+And it's not even about being right or wrong. Sometimes, it's about being open to things that aren't confirmed, entertaining an idea, speculating or just going along with a thought.
+
+We're not always discussing important topics. Sometimes, we're just bonding.
+
+Not every conversation needs a fact-check. Not every disagreement needs a winner. Not every uncertainty needs to be resolved.
+
+I think there should be room for people to be random, get things wrong, contradict themselves and just have fun.
+
+Sometimes, the best conversations are the ones where nobody is trying to prove anything.`,
   },
 ];
 

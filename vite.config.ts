@@ -70,7 +70,7 @@ function vercelApiDevPlugin(): Plugin {
           if (env.GEMINI_API_KEY) {
             process.env.GEMINI_API_KEY = env.GEMINI_API_KEY;
           }
-          for (const name of ['KV_REST_API_URL', 'KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']) {
+          for (const name of ['REDIS_URL', 'KV_REST_API_URL', 'KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']) {
             if (env[name]) process.env[name] = env[name];
           }
 

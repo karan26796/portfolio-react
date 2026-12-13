@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { createClient } from 'redis';
 
 /**
  * How many times each wallpaper has been downloaded.
@@ -6,15 +7,32 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
  *   GET  /api/wallpaper-downloads?ids=2,3,4   → { counts: { "2": 14, "3": 0, … } }
  *   POST /api/wallpaper-downloads { id: 2 }   → { count: 15 }
  *
- * Counts live in Upstash Redis, one key per photo (`wallpaper:downloads:<id>`),
- * through its REST API so no client library is needed. Connecting an Upstash
- * store to the Vercel project (Storage → Upstash → Redis) sets the URL and
- * token below. Without them this answers 503 and the page simply hides the
- * count.
+ * Counts live in Redis, one key per photo (`wallpaper:downloads:<id>`).
+ * The Redis database connected to the Vercel project sets REDIS_URL, and this
+ * talks to it directly. An Upstash store's REST URL and token work too, if
+ * that's what's connected instead. With neither, this answers 503 and the
+ * page simply hides the count.
  */
 
+const redisUrl = () => process.env.REDIS_URL;
 const url = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const token = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const configured = () => Boolean(redisUrl() || (url() && token()));
+
+// One connection per running instance, opened on first use and kept for
+// the requests after it.
+let client: Promise<ReturnType<typeof createClient>> | null = null;
+const connection = () => {
+    if (!client) {
+        const c = createClient({ url: redisUrl(), socket: { connectTimeout: 5000 } });
+        c.on('error', (e) => console.error('[wallpaper-downloads] redis', e));
+        client = c.connect().catch((e) => {
+            client = null;
+            throw e;
+        }) as Promise<ReturnType<typeof createClient>>;
+    }
+    return client;
+};
 
 const key = (id: number) => `wallpaper:downloads:${id}`;
 
@@ -25,6 +43,10 @@ const validId = (v: unknown): number | null => {
 };
 
 async function redis(command: (string | number)[]) {
+    if (redisUrl()) {
+        const c = await connection();
+        return c.sendCommand(command.map(String));
+    }
     const res = await fetch(url()!, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
@@ -49,7 +71,7 @@ const tooMany = (ip: string) => {
 };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-    if (!url() || !token()) {
+    if (!configured()) {
         return res.status(503).json({ error: 'Download counts are not set up' });
     }
 
