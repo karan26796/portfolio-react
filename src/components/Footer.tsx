@@ -146,7 +146,8 @@ const Footer: React.FC = () => {
               <h6>Explore</h6>
               <Link to="/home">Home</Link>
               <Link to="/figma-training">Figma Training</Link>
-              <Link to="/gallery">Travel</Link>
+              <Link to="/wallpapers">Wallpapers</Link>
+              <Link to="/travel">Travel</Link>
               {/* <Link to="/archive">Archive</Link> */}
               {/* <Link to="/about">About</Link> */}
             </div>

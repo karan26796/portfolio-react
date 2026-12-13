@@ -58,6 +58,7 @@ function vercelApiDevPlugin(): Plugin {
         const routes: Record<string, string> = {
           '/api/chat': 'api/chat.ts',
           '/api/github-contributions': 'api/github-contributions.ts',
+          '/api/wallpaper-downloads': 'api/wallpaper-downloads.ts',
         };
         const file = pathname ? routes[pathname] : undefined;
         if (!file) {
@@ -68,6 +69,9 @@ function vercelApiDevPlugin(): Plugin {
           const env = loadEnv('development', process.cwd(), '');
           if (env.GEMINI_API_KEY) {
             process.env.GEMINI_API_KEY = env.GEMINI_API_KEY;
+          }
+          for (const name of ['KV_REST_API_URL', 'KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']) {
+            if (env[name]) process.env[name] = env[name];
           }
 
           if (req.method !== 'GET' && req.method !== 'HEAD') {

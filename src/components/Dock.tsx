@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, House, List, ReadCvLogo, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, House, List, ReadCvLogo, X } from "@phosphor-icons/react";
+import { nextWriting } from "../utils/writings";
 import { burstConfetti } from "../utils/confetti";
 import ResumePopup from "../pages/ResumePopup";
 import "../styles/Dock.scss";
@@ -77,6 +78,37 @@ const buildProjectItems = (): DockItem[] => [
   },
 ];
 
+/**
+ * A note on its own page gets the same two-control dock as a case study: a
+ * back arrow to the list of notes in one corner, Next in the other.
+ */
+const buildArticleItems = (noteId: string): DockItem[] => {
+  const next = nextWriting(noteId);
+  return [
+    {
+      id: "back",
+      label: "Writing",
+      ariaLabel: "Back to all writing",
+      to: "/writing",
+      icon: <ArrowLeft size="1.15em" weight="bold" />,
+      iconOnly: true,
+    },
+    ...(next
+      ? [
+          {
+            id: "next",
+            label: "Next",
+            ariaLabel: `Next: ${next.title}`,
+            to: `/writing/${next.id}`,
+            icon: <ArrowRight size="1em" weight="bold" />,
+            iconDirection: "right" as const,
+            startsGroup: true,
+          },
+        ]
+      : []),
+  ];
+};
+
 const buildItems = (
   copyEmail: (e: React.MouseEvent<HTMLButtonElement>) => void,
   copied: boolean,
@@ -85,7 +117,8 @@ const buildItems = (
     { id: "work", label: "Work", to: "/home" },
     { id: "figma-training", label: "Figma training", shortLabel: "Figma training", to: "/figma-training" },
     { id: "writing", label: "Writing", to: "/writing" },
-    { id: "travel", label: "Travel", to: "/gallery" },
+    // Travel lives on at /travel, just not in the dock for now.
+    { id: "wallpapers", label: "Wallpapers", to: "/wallpapers" },
     // Hidden for now, along with its route in App.tsx.
     // { id: "details", label: "Details", to: "/details" },
 
@@ -285,15 +318,23 @@ const Dock: React.FC = () => {
   // The assistant is not a tab any more, at any width — the floating button
   // carries it everywhere now, including on a phone. Two doors to the same
   // room in one viewport was the reason it was ever conditional.
-  const onProject = location.pathname.startsWith("/project/");
+  const onCaseStudy = location.pathname.startsWith("/project/");
+  const noteId = location.pathname.match(/^\/writing\/([^/]+)/)?.[1];
+  // A case study or a single note: something being read, with back and next
+  // in place of the tabs.
+  const onProject = onCaseStudy || Boolean(noteId);
   // Read inside the scroll handler, which is bound once and would otherwise
   // close over whichever route was current when it was created.
   const onProjectRef = useRef(onProject);
   onProjectRef.current = onProject;
   const items = useMemo(
     () =>
-      onProject ? buildProjectItems() : buildItems(copyEmail, copied, openResume),
-    [copyEmail, copied, onProject, openResume]
+      onCaseStudy
+        ? buildProjectItems()
+        : noteId
+          ? buildArticleItems(noteId)
+          : buildItems(copyEmail, copied, openResume),
+    [copyEmail, copied, onCaseStudy, noteId, openResume]
   );
 
   const isActive = (item: DockItem) =>

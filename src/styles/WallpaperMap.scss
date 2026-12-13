@@ -1,0 +1,104 @@
+/* A drawn map in flat, soft colours, close to a printed trail map: sage
+   ground, pale blue water with a dotted edge on the lake, white roads with a
+   warm casing, dashed trails. Strokes don't scale with the drawing, so lines
+   stay fine however large the map is shown. */
+
+.wmap {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  path {
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  &__ground {
+    fill: #d9e8d3;
+  }
+
+  &--sea &__ground {
+    fill: #a9d6e9;
+  }
+
+  &__island {
+    fill: #e9e4cf;
+  }
+
+  &__sand {
+    fill: #f1e6c6;
+  }
+
+  &__glacier {
+    fill: #f4f8fa;
+  }
+
+  &__coast {
+    fill: none;
+    stroke: #8fc3da;
+    stroke-width: 1;
+  }
+
+  &__water {
+    fill: #a9d6e9;
+  }
+
+  &__river {
+    fill: none;
+    stroke: #a9d6e9;
+    stroke-width: 3.5;
+  }
+
+  &__stream {
+    fill: none;
+    stroke: #a9d6e9;
+    stroke-width: 1.4;
+  }
+
+  &__trail {
+    fill: none;
+    stroke: #a48b67;
+    stroke-width: 1.2;
+    stroke-dasharray: 1 3.5;
+  }
+
+  &__road-casing {
+    fill: none;
+    stroke: #cdbfa6;
+    stroke-width: 4;
+  }
+
+  &__road {
+    fill: none;
+    stroke: #fffdf7;
+    stroke-width: 2.4;
+  }
+
+  &__building {
+    fill: #d8c9ae;
+    stroke: #c6b495;
+    stroke-width: 0.5;
+  }
+
+  // The place itself: a dotted edge, as on a map that has found it.
+  &__feature {
+    fill: none;
+    stroke: #d2553f;
+    stroke-width: 2;
+    stroke-dasharray: 0.1 4.5;
+  }
+
+  &__label {
+    font: 600 15px/1 var(--font-family, system-ui), sans-serif;
+    fill: #3d6b4f;
+    paint-order: stroke;
+    stroke: rgba(255, 255, 255, 0.85);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+
+  &--sea &__label {
+    fill: #2f5d78;
+  }
+}

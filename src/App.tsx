@@ -52,6 +52,11 @@ const Resume = React.lazy(() => import("./components/Resume"));
 const ResumeStandalone = React.lazy(() => import("./pages/ResumeStandalone"));
 const Overview = React.lazy(() => import("./pages/Overview"));
 const Writing = React.lazy(() => import("./pages/Writing"));
+const WritingArticle = React.lazy(() =>
+  import("./pages/Writing").then((m) => ({ default: m.WritingArticle }))
+);
+// Photos as phone wallpapers, prints and postcards — not linked from the dock.
+const Wallpapers = React.lazy(() => import("./pages/Wallpapers"));
 // Hidden for now — no route or tab points at it. Uncomment this and the route
 // below (and the tab in Dock.tsx) to bring it back.
 // const Details = React.lazy(() => import("./pages/Details"));
@@ -142,14 +147,21 @@ const AppShell: React.FC = () => {
   // The photo canvas gets no assistant at all — not the floating button here,
   // and not the tab in the dock either. It owns the whole viewport and has
   // nothing to say about the photographs.
-  const isGalleryRoute = location.pathname === "/gallery";
+  // Nor on the notes: they're read quietly, list and articles alike.
+  const isWritingRoute =
+    location.pathname === "/writing" || location.pathname.startsWith("/writing/");
+  const isGalleryRoute =
+    location.pathname === "/travel" || location.pathname.startsWith("/wallpapers");
 
   return (
     <div className="app-shell">
       {/* Over everything, and its own decision whether to appear at all — it
           shows once a session and leaves as soon as the page is ready. */}
       <PortfolioLoader />
-      <Dock />
+      {/* The wallpaper grid is a level down from the wallpapers tab: it
+          gets its own back arrow in place of the tabs, so there's one way
+          out rather than two rows of navigation. */}
+      {location.pathname !== "/wallpapers/all" && <Dock />}
       <div className="app-center">
         {isHomeOrProject && <HomePage />}
         <React.Suspense fallback={<div>Loading...</div>}>
@@ -160,9 +172,14 @@ const AppShell: React.FC = () => {
             <Route path="/home" element={null} />
             <Route path="/project/:projectId" element={<ProjectDetails />} />
             <Route path="/about" element={<About />} />
-            <Route path="/gallery" element={<GalleryCanvasPage />} />
+            <Route path="/travel" element={<GalleryCanvasPage />} />
+            {/* The old address, kept working for links already out there. */}
+            <Route path="/gallery" element={<Navigate replace to="/travel" />} />
             <Route path="/archive" element={<Archive />} />
             <Route path="/writing" element={<Writing />} />
+            <Route path="/writing/:noteId" element={<WritingArticle />} />
+            <Route path="/wallpapers" element={<Wallpapers />} />
+            <Route path="/wallpapers/:mode" element={<Wallpapers />} />
             {/* <Route path="/details" element={<Details />} /> */}
             <Route path="/figma-training" element={<TrainingList />} />
             <Route path="/resume" element={<Resume />} />
@@ -179,6 +196,7 @@ const AppShell: React.FC = () => {
           trap the chat's z-index beneath the dock. */}
       {!isProjectRoute &&
         !isGalleryRoute &&
+        !isWritingRoute &&
         (isTrainingRoute ? (
           // The training page has its own audience and its own questions. The
           // context below is what the assistant answers from, so it carries the

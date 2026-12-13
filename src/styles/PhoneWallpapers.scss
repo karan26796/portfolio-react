@@ -1,0 +1,609 @@
+/* Phone wallpapers — see PhoneWallpapers.tsx. One phone on a light page. */
+
+.pw {
+  --pw-text: var(--primary-text, #1f1e1d);
+  --pw-muted: var(--tertiary-text, #6e7781);
+  // The phone, outside edge to outside edge, fitted to the window with room
+  // left below it for the thumbnails.
+  --pw-phone-w: min(330px, 80vw, calc((100svh - 230px) / 2.1667));
+  --pw-phone-h: calc(var(--pw-phone-w) * 2.1667);
+  --pw-bezel: 8px;
+  --pw-radius: calc(var(--pw-phone-w) * 0.17);
+  --pw-screen-w: calc(var(--pw-phone-w) - 2 * var(--pw-bezel));
+  --pw-screen-h: calc(var(--pw-phone-h) - 2 * var(--pw-bezel));
+  --pw-screen-r: calc(var(--pw-radius) - var(--pw-bezel));
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: calc(100svh - 60px);
+  padding: 1.75em 0 2em;
+  box-sizing: border-box;
+  background: var(--bg-color, #f5f4ef);
+  color: var(--pw-text);
+}
+
+/* ----------------------------------------------------------------- stage */
+
+.pw-stage {
+  position: relative;
+  width: 100%;
+  height: var(--pw-phone-h);
+}
+
+/* Every wallpaper in one strip, screen-sized, snapping one at a time so the
+   one in the middle lines up with the phone's glass. */
+.pw-track {
+  position: absolute;
+  top: var(--pw-bezel);
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: calc(var(--pw-bezel) * 2 + 18px);
+  height: var(--pw-screen-h);
+  padding: 0 calc(50% - var(--pw-screen-w) / 2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  cursor: grab;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  // While a mouse is dragging, snapping would fight the hand.
+  &.is-dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+  }
+
+  > * {
+    flex: 0 0 var(--pw-screen-w);
+    width: var(--pw-screen-w);
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--pw-screen-r);
+    // Snap points without a forced stop at each: a flick carries on past as
+    // many photos as its speed takes it, then settles on one.
+    scroll-snap-align: center;
+    user-select: none;
+    // Outside the frame, each step away is smaller and fainter than the one
+    // before; the scale, pull and fade are set per frame as the strip moves
+    // (see paint() in PhoneWallpapers.tsx).
+    will-change: transform, opacity;
+    background: #e6e3dc;
+  }
+}
+
+/* The phone: just a bezel, open in the middle, laid over the strip. */
+.pw-phone {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--pw-phone-w);
+  height: var(--pw-phone-h);
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  border: var(--pw-bezel) solid #1c1c1e;
+  border-radius: var(--pw-radius);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.06) inset,
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 30px 60px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pw-island {
+  position: absolute;
+  top: 2.2%;
+  left: 50%;
+  width: 31%;
+  height: 4.4%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #000;
+  pointer-events: none;
+}
+
+.pw-lock {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 20%;
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+
+  &__date {
+    font-size: calc(var(--pw-screen-w) * 0.055);
+    font-weight: 500;
+  }
+
+  &__time {
+    font-size: calc(var(--pw-screen-w) * 0.27);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+}
+
+/* Download, in the corner where a lock screen keeps its camera button. */
+.pw-save,
+.pw-info {
+  position: absolute;
+  right: 7%;
+  bottom: 4.5%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--pw-phone-w) * 0.17);
+  height: calc(var(--pw-phone-w) * 0.17);
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  transition: transform 0.15s ease, background 0.2s ease;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+.pw-homebar {
+  position: absolute;
+  bottom: 1.6%;
+  left: 50%;
+  width: 36%;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------- below */
+
+// The info button sits just left of the download button, same size and glass.
+.pw-info {
+  right: calc(7% + max(40px, var(--pw-phone-w) * 0.17) + 10px);
+}
+
+/* ---------------------------------------------------------- flip card */
+
+// The info button turns the screen over, inside
+// the frame, to a map of where it was taken and a few lines about it. While
+// the card is up, the strip's own copy of the photo hides behind it, and
+// the screen behind the turning card is dark, like a phone's.
+.pw-track.has-card > .is-active {
+  visibility: hidden;
+}
+
+.pw-phone.has-card {
+  perspective: 1400px;
+
+  .pw-lock {
+    opacity: 0;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--pw-screen-r);
+    background: #111;
+  }
+}
+
+.pw-card {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--pw-screen-r);
+  pointer-events: auto;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.3, 0.9, 0.3, 1);
+
+  &.is-flipped {
+    transform: rotateY(180deg);
+  }
+
+  &__front,
+  &__back {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--pw-screen-r);
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  &__front {
+    object-fit: cover;
+    user-select: none;
+  }
+
+  &__back {
+    display: flex;
+    flex-direction: column;
+    transform: rotateY(180deg);
+    background: #fbfaf7;
+    color: var(--pw-text);
+    // Room at the bottom for the two round buttons.
+    padding-bottom: calc(max(40px, var(--pw-phone-w) * 0.17) + var(--pw-phone-h) * 0.06);
+    box-sizing: border-box;
+  }
+
+  &__map {
+    position: relative;
+    flex: 0 0 40%;
+    overflow: hidden;
+    background: #e8e6df;
+
+  }
+
+  &__text {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1.1em 1.15em 0;
+    font-size: max(12px, calc(var(--pw-phone-w) * 0.042));
+    line-height: 1.45;
+  }
+
+  // Each detail is a small label with its value underneath.
+  &__details {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7em;
+  }
+
+  &__row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+
+    dt {
+      font-size: 0.72em;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--pw-muted);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 600;
+      color: var(--pw-text);
+    }
+
+    &--story dd {
+      font-weight: 400;
+      opacity: 0.8;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35em 0.9em;
+    margin-top: 0.8em;
+    font-size: 0.9em;
+
+    a {
+      color: var(--pw-text);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    span {
+      color: var(--pw-muted);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-card {
+    transition: none;
+  }
+}
+
+.pw-thumbs {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+  margin: 1.4em 0 0;
+  padding: 0 1em;
+
+  li {
+    // A square arriving at the end of the strip grows in rather than popping.
+    animation: pw-thumb-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes pw-thumb-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Largest on the current photo, a size smaller for each step away. */
+.pw-thumb {
+  --s: 38px;
+
+  display: block;
+  width: var(--s);
+  height: var(--s);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--s) * 0.2);
+  overflow: hidden;
+  cursor: pointer;
+  background: #e6e3dc;
+  opacity: 0.6;
+  transition:
+    width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-radius 0.35s ease,
+    opacity 0.25s ease,
+    box-shadow 0.25s ease;
+
+  &--d0 {
+    --s: 64px;
+    opacity: 1;
+    box-shadow: 0 0 0 2px var(--bg-color, #f5f4ef), 0 0 0 4px var(--pw-text);
+  }
+
+  &--d1 {
+    --s: 50px;
+    opacity: 0.8;
+  }
+
+  &:hover {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--pw-text);
+    outline-offset: 3px;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.pw-place {
+  margin: 0.9em 0 0;
+  min-height: 1.4em;
+  font-size: 0.95em;
+  font-weight: 600;
+  color: var(--pw-text);
+}
+
+
+/* ------------------------------------------------------------------ grid */
+
+// The grid runs edge to edge of the same measure as the tab bar on every
+// other page (first tab's left edge to the email's right edge), and the back
+// arrow sits where the tabs would.
+.pw--grid {
+  align-items: stretch;
+  width: 100%;
+  max-width: var(--max-width-container);
+  margin: 0 auto;
+  padding: var(--dock-offset, 1.5rem) 0 3em;
+
+  @media (max-width: 1024px) {
+    max-width: none;
+    padding: 1rem 1.5em 3em;
+  }
+
+  @media (max-width: 600px) {
+    padding: 0.75rem 1.15em 3em;
+  }
+}
+
+/* The only thing above the photos: a round back arrow. */
+.pw-back {
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 0.75em;
+  border-radius: 50%;
+  color: var(--pw-text);
+  background: rgba(0, 0, 0, 0.05);
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.09);
+    color: var(--pw-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--pw-text);
+    outline-offset: 2px;
+  }
+}
+
+.pw-grid {
+  list-style: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  // As many columns as fit, each at least ~110px on a phone and ~180px on a
+  // wide screen, so the gallery fills whatever width it's given.
+  grid-template-columns: repeat(auto-fill, minmax(clamp(105px, 14vw, 190px), 1fr));
+  gap: clamp(6px, 1vw, 12px);
+
+  // Tiles that didn't morph in from a thumbnail blur into focus, one after
+  // another down the grid.
+  li {
+    animation: pw-tile-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(min(var(--i, 0), 18) * 22ms);
+  }
+
+  button {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    background: #e6e3dc;
+    transition: transform 0.2s ease;
+
+    &:hover {
+      transform: scale(1.03);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--pw-text);
+      outline-offset: 2px;
+    }
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+}
+
+@keyframes pw-tile-in {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: scale(0.94);
+  }
+}
+
+/* ------------------------------------------------------------ morphing */
+
+// Each square thumbnail and its grid tile are one element to the browser
+// mid-transition. Keep both snapshots filling the box as it reshapes from a
+// square to a tall rectangle (rather than stretching), and blur through the
+// middle of the move so the change of crop reads as a soft focus pull.
+::view-transition-group(*) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+
+// (The page itself, `root`, is named and so outranks these: it gets its own
+// plainer fade below.)
+::view-transition-old(*) {
+  animation: pw-morph-out 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(*) {
+  animation: pw-morph-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-old(root) {
+  animation: pw-page-out 0.35s ease both;
+}
+
+::view-transition-new(root) {
+  animation: pw-page-in 0.45s ease both;
+}
+
+@keyframes pw-morph-out {
+  0% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  60% {
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+@keyframes pw-morph-in {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+  }
+  50% {
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes pw-page-out {
+  to {
+    opacity: 0;
+    filter: blur(10px);
+  }
+}
+
+@keyframes pw-page-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-grid li {
+    animation: none;
+  }
+}

@@ -22,15 +22,13 @@
   }
 }
 
-/* Mirrors .training-hero: the same standing height with the masthead centred
-   in it, so the page opens like the home and training pages do. The type
-   itself comes from hero.scss. */
+/* The masthead starts at the top, the heading level with the training
+   page's, with the list right after it rather than half a screen down. The
+   type itself comes from hero.scss. */
 .writing-hero {
-  min-height: calc(60vh - 3em);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 1em 0;
+  padding: 1em 0 0;
   // Above the page wash, which paints at z-index -1.
   position: relative;
   z-index: 1;
@@ -38,79 +36,6 @@
   @media screen and (max-width: 767px) {
     min-height: 0;
     padding: 2em 0 0;
-  }
-}
-
-/* One line per note, fixed to the left edge. Only where there is room beside
-   the 960px column for it — any narrower and it would sit on the text. */
-.writing-index {
-  position: fixed;
-  top: 50%;
-  left: max(1.5em, calc((100vw - var(--max-width-container)) / 4 - 1.25em));
-  transform: translateY(-50%);
-  z-index: 5;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
-
-  &.is-visible {
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.4s ease, visibility 0s;
-  }
-
-  ol {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  @media (max-width: 1119px) {
-    display: none;
-  }
-}
-
-.writing-index__line {
-  display: block;
-  // The hit area is taller than the line, so each is easy to point at.
-  padding: 7px 0;
-  width: 2.5em;
-
-  &::before {
-    content: "";
-    display: block;
-    width: 1em;
-    height: 1.5px;
-    border-radius: 1px;
-    background: var(--primary-text);
-    opacity: 0.25;
-    transition:
-      width 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 0.3s ease;
-  }
-
-  &:hover::before {
-    opacity: 0.5;
-  }
-
-  &.is-active::before {
-    width: 2.25em;
-    opacity: 0.9;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--primary-text);
-    outline-offset: 2px;
-    border-radius: 2px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .writing-index,
-  .writing-index__line::before {
-    transition: none;
   }
 }
 
@@ -227,5 +152,145 @@
     &__body {
       font-size: var(--p-size-mobile);
     }
+  }
+}
+
+/* ------------------------------------------------------------------ index */
+
+// The list of notes: each one a title and its date on a single ruled line.
+.writing-entry {
+  // The site gives every list item a bottom margin; here it would leave a
+  // gap between a row's highlight and the divider below it.
+  margin: 0;
+  border-top: 1px solid var(--border-color);
+
+  &:last-child {
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  // The whole row is the link and lights up as one: a soft fill that runs a
+  // little past the text either side, so the title doesn't touch its edge.
+  &__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5em;
+    margin: 0 -1em;
+    padding: 1.35em 1em;
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--primary-text);
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+      color: var(--primary-text);
+    }
+
+    &:hover .writing-entry__arrow,
+    &:focus-visible .writing-entry__arrow {
+      opacity: 1;
+      transform: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary-text);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+  }
+
+  &__title {
+    font-size: var(--h5-size);
+    font-weight: 500;
+    line-height: var(--heading-line-height);
+    letter-spacing: var(--heading-letter-spacing);
+  }
+
+  // The right-hand end of a row: the New tag, if any, and an arrow that
+  // slides in on hover.
+  &__end {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75em;
+  }
+
+  &__new {
+    padding: 0.2em 0.65em;
+    border-radius: var(--radius-pill, 999px);
+    font-size: 0.8em;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #fff;
+    background: var(--primary-text);
+  }
+
+  &__arrow {
+    font-size: 1.1em;
+    line-height: 1;
+    color: var(--primary-text);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (max-width: 600px) {
+    &__link {
+      align-items: center;
+      gap: 1em;
+      padding: 1.1em 1em;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- article */
+
+.writing-page--article {
+  padding-top: 1em;
+}
+
+.writing-note--full {
+  border-top: 0;
+  padding-top: 1em;
+  max-width: 40em;
+
+  .writing-note__title {
+    font-size: var(--h2-size, 2rem);
+    margin-bottom: 1em;
+
+    @media (max-width: 600px) {
+      font-size: var(--h2-size-mobile, 1.6rem);
+    }
+  }
+}
+
+// Below the note: the next one, by name.
+.writing-next {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  max-width: 40em;
+  margin: 1em 0 3em;
+  padding: 1.5em 0 0;
+  border-top: 1px solid var(--border-color);
+  text-decoration: none;
+
+  &__label {
+    font-size: var(--text-size);
+    color: var(--secondary-text);
+  }
+
+  &__title {
+    font-size: var(--h4-size, 1.2rem);
+    font-weight: 600;
+    color: var(--primary-text);
+  }
+
+  &:hover &__title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 }

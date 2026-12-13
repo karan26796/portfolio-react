@@ -50,7 +50,8 @@
 .figma-training-main-content,
 .project-details-main-content,
 .writing-page,
-.details-page {
+.details-page,
+.pw {
   position: relative;
   z-index: 2;
   background-color: var(--bg-color);
@@ -110,4 +111,9 @@
 
 .sidebar-right {
   grid-column: 3;
+}
+/* The wallpaper grid has no tab bar (its back arrow takes the tabs' place),
+   so it doesn't need the room left for one. */
+.app-shell:has(.pw--grid) {
+  padding-top: 0;
 }

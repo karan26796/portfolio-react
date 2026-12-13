@@ -1,16 +1,22 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect } from "react";
 import ReactMarkdown from "react-markdown";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import ScrollReveal from "../components/ScrollReveal";
 import usePageSEO from "../utils/usePageSEO";
 import { useSectionAccent } from "../utils/useSectionAccent";
-import { writings } from "../utils/writings";
+import {
+  formatWritingDate,
+  hostedWritings,
+  newWritingId,
+  nextWriting,
+  writingsNewestFirst,
+} from "../utils/writings";
 import "../styles/hero.scss";
 import "../styles/Writing.scss";
 import { PausableImage, PausableVideo } from "../components/MediaPlayToggle";
 
-// The same wash the home and training pages use, taken from whichever note is
-// most on screen. The notes cycle through the home page's section colours so
-// the page's tint keeps moving as you read down it.
+// The same wash the home and training pages use. Each note's own page takes
+// one of the home page's section colours in turn.
 const INTRO_ACCENT = "rgba(112, 0, 255, 0.07)";
 const NOTE_ACCENTS = [
   "rgba(255, 138, 0, 0.09)",
@@ -19,86 +25,6 @@ const NOTE_ACCENTS = [
   "rgba(0, 33, 54, 0.10)",
   "rgba(112, 0, 255, 0.07)",
 ];
-
-/**
- * Which note is being read, and whether the notes are on screen at all.
- *
- * The note being read is the last one whose top has passed a line 40% of the
- * way down the viewport — where the eye actually sits, rather than the top
- * edge, which would hand over to the next note before the current one is
- * finished.
- */
-const useActiveNote = (listRef: React.RefObject<HTMLOListElement>) => {
-  const [active, setActive] = useState(0);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const list = listRef.current;
-      if (!list) return;
-      const line = window.innerHeight * 0.4;
-      const notes = Array.from(list.children) as HTMLElement[];
-
-      let current = 0;
-      notes.forEach((note, i) => {
-        if (note.getBoundingClientRect().top <= line) current = i;
-      });
-      setActive(current);
-
-      // Only alongside the notes: it has nothing to point at over the
-      // masthead or the footer.
-      const box = list.getBoundingClientRect();
-      setVisible(box.top < window.innerHeight * 0.6 && box.bottom > line);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    measure();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [listRef]);
-
-  return { active, visible };
-};
-
-/**
- * One line per note down the left edge, the note being read drawn longer.
- * Each line is also a way to jump straight to its note.
- */
-const WritingIndex: React.FC<{ active: number; visible: boolean }> = ({ active, visible }) => (
-  <nav
-    className={`writing-index${visible ? " is-visible" : ""}`}
-    aria-label="Notes"
-  >
-    <ol>
-      {writings.map((note, i) => (
-        <li key={note.id}>
-          <a
-            href={`#${note.id}`}
-            className={`writing-index__line${i === active ? " is-active" : ""}`}
-            aria-current={i === active ? "true" : undefined}
-            aria-label={note.title}
-            title={note.title}
-            tabIndex={visible ? undefined : -1}
-            onClick={(e) => {
-              // Scrolled here rather than left to the hash: App resets the
-              // scroll to the top on every hashchange.
-              e.preventDefault();
-              document.getElementById(note.id)?.scrollIntoView({ behavior: "smooth" });
-            }}
-          />
-        </li>
-      ))}
-    </ol>
-  </nav>
-);
 
 const Writing: React.FC = () => {
   usePageSEO({
@@ -110,8 +36,16 @@ const Writing: React.FC = () => {
 
   useSectionAccent(INTRO_ACCENT);
 
-  const listRef = useRef<HTMLOListElement>(null);
-  const { active, visible: indexVisible } = useActiveNote(listRef);
+  // Worked out once per visit: the most recent note, if it's under a week old.
+  const [newId] = React.useState(() => newWritingId());
+
+  // Old links to a note on this page (/writing#<id>) open its own page now.
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (id && hostedWritings.some((w) => w.id === id)) navigate(`/writing/${id}`, { replace: true });
+  }, [location.hash, navigate]);
 
   return (
     <div className="writing-page">
@@ -131,54 +65,113 @@ const Writing: React.FC = () => {
         </div>
       </header>
 
-      <WritingIndex active={active} visible={indexVisible} />
-
-      <ol className="writing-list" ref={listRef}>
-        {writings.map((note, i) => (
-          <li
-            key={note.id}
-            id={note.id}
-            className="writing-note"
-            data-accent={NOTE_ACCENTS[i % NOTE_ACCENTS.length]}
-          >
-            <ScrollReveal>
-              <article>
-                <span className="writing-note__number">
-                  {String(note.number).padStart(2, "0")}
+      {/* A blog index: each note as its title and date, opening on its own
+          page to read in full. */}
+      <ol className="writing-list writing-list--index">
+        {writingsNewestFirst().map((note) => {
+          const isNew = note.id === newId;
+          const inner = (
+            <>
+              <span className="writing-entry__title">{note.title}</span>
+              <span className="writing-entry__end">
+                {isNew && <span className="writing-entry__new">New</span>}
+                <span className="writing-entry__arrow" aria-hidden="true">
+                  {note.url ? "↗" : "→"}
                 </span>
-                <h3 className="writing-note__title">{note.title}</h3>
-                <div className="writing-note__body">
-                  <ReactMarkdown>{note.body}</ReactMarkdown>
-                </div>
-                {note.media && (
-                  <figure className="writing-note__figure">
-                    {note.media.type === "video" ? (
-                      <PausableVideo
-                        src={note.media.src}
-                        aria-label={note.media.alt}
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        preload="metadata"
-                      />
-                    ) : (
-                      <PausableImage src={note.media.src} alt={note.media.alt} loading="lazy" />
-                    )}
-                  </figure>
-                )}
-                {note.tags && note.tags.length > 0 && (
-                  <ul className="writing-note__tags" aria-label="Topics">
-                    {note.tags.map((tag) => (
-                      <li key={tag}>{tag}</li>
-                    ))}
-                  </ul>
-                )}
-              </article>
-            </ScrollReveal>
-          </li>
-        ))}
+              </span>
+            </>
+          );
+          return (
+            <li key={note.id} className="writing-entry">
+              {note.url ? (
+                <a
+                  href={note.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="writing-entry__link"
+                  aria-label={`${note.title} (on LinkedIn, opens in a new tab)`}
+                >
+                  {inner}
+                </a>
+              ) : (
+                <Link to={`/writing/${note.id}`} className="writing-entry__link">
+                  {inner}
+                </Link>
+              )}
+            </li>
+          );
+        })}
       </ol>
+    </div>
+  );
+};
+
+/**
+ * One note on its own page. The dock above swaps its tabs for a back arrow
+ * (to the list) and Next, as it does on a case study.
+ */
+export const WritingArticle: React.FC = () => {
+  const { noteId } = useParams<{ noteId: string }>();
+  // A piece that lives elsewhere has no page here.
+  const note = hostedWritings.find((w) => w.id === noteId);
+  const next = note ? nextWriting(note.id) : undefined;
+  const plain = note?.body ? note.body.replace(/[#*_>`[\]()!-]/g, "").replace(/\s+/g, " ").trim() : "";
+
+  usePageSEO({
+    title: note ? `${note.title} | Karan Kapoor` : "Writing | Karan Kapoor",
+    description: plain.length > 155 ? `${plain.slice(0, 152)}…` : plain,
+    canonicalUrl: `https://kadankapoor.com/writing/${noteId ?? ""}`,
+  });
+  useSectionAccent(NOTE_ACCENTS[((note?.number ?? 1) - 1) % NOTE_ACCENTS.length]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [noteId]);
+
+  if (!note) return <Navigate replace to="/writing" />;
+
+  return (
+    <div className="writing-page writing-page--article">
+      <article className="writing-note writing-note--full" key={note.id}>
+        <time className="writing-note__number" dateTime={note.date}>
+          {formatWritingDate(note.date)}
+        </time>
+        <h1 className="writing-note__title">{note.title}</h1>
+        <div className="writing-note__body">
+          <ReactMarkdown>{note.body ?? ""}</ReactMarkdown>
+        </div>
+        {note.media && (
+          <figure className="writing-note__figure">
+            {note.media.type === "video" ? (
+              <PausableVideo
+                src={note.media.src}
+                aria-label={note.media.alt}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+              />
+            ) : (
+              <PausableImage src={note.media.src} alt={note.media.alt} loading="lazy" />
+            )}
+          </figure>
+        )}
+        {note.tags && note.tags.length > 0 && (
+          <ul className="writing-note__tags" aria-label="Topics">
+            {note.tags.map((tag) => (
+              <li key={tag}>{tag}</li>
+            ))}
+          </ul>
+        )}
+      </article>
+
+      {next && next.id !== note.id && (
+        <Link to={`/writing/${next.id}`} className="writing-next">
+          <span className="writing-next__label">Next</span>
+          <span className="writing-next__title">{next.title}</span>
+        </Link>
+      )}
     </div>
   );
 };

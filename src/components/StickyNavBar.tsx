@@ -21,7 +21,7 @@ const NAV_PAGES: {
 }[] = [
   { to: "/home", label: "Work", Icon: House },
   { to: "/figma-training", label: "Figma training", Icon: FigmaLogo },
-  { to: "/gallery", label: "Travel", Icon: Camera },
+  { to: "/wallpapers", label: "Wallpapers", Icon: Camera },
 ];
 
 const StickyNavBar: React.FC = () => {

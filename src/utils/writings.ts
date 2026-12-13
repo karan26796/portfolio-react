@@ -5,12 +5,20 @@
  * an image can go straight into the text.
  */
 export interface Writing {
-  /** Used as the anchor, so a single note can be linked to: /writing#<id>. */
+  /** The note's address: /writing/<id>. */
   id: string;
   /** The note's place in the series. */
   number: number;
   title: string;
-  body: string;
+  /** When it was published, as YYYY-MM-DD. The most recent note is marked
+   *  "New" in the list for a week after this. */
+  date: string;
+  /** The note itself, in Markdown. Leave it out for a piece that lives
+   *  elsewhere and give `url` instead. */
+  body?: string;
+  /** A piece published somewhere else (LinkedIn): the list links straight
+   *  to it, in a new tab, instead of to a page here. */
+  url?: string;
   tags?: string[];
   media?: {
     type: "image" | "video";
@@ -24,6 +32,7 @@ export const writings: Writing[] = [
     id: "users-dont-live-on-the-screen",
     number: 1,
     title: "Users don't live on the screen.",
+    date: "2026-09-27",
     body: `While many things are designed for the screen, users don't live there.
 
 I see this a lot — when people design, they think about the screen: the layout, the states, the edge cases. But not the situation the screen is going to show up in.
@@ -41,6 +50,7 @@ Design for the user's actual situation, not just the interface. The screen shoul
     id: "b2b-users-give-the-best-feedback",
     number: 2,
     title: "B2B users give you the best feedback. Here's why.",
+    date: "2026-09-27",
     body: `B2B users are very resilient.
 
 If a consumer app doesn't work, the user leaves and never comes back. If a B2B product doesn't work, the user… still has to use it. It's sometimes mandated by their company or a part of their job.
@@ -54,6 +64,7 @@ Users will work with a broken product to get the job done. Even if you think a f
     id: "not-missing-features-that-kill-adoption",
     number: 3,
     title: "It's not missing features that kill adoption.",
+    date: "2026-09-27",
     body: `Sometimes low adoption has nothing to do with missing features. We have a survey tool with every feature you'd want — question types, distribution, response collection, all of it. And people still weren't really using it.
 
 When we probed further we heard: *"It gives me all the features to collect data. But once I have the data, I can't do anything with it."* For which admins export everything and rebuild their analysis from scratch in Excel.
@@ -71,6 +82,7 @@ The tool did 80% of the job. But the user's purpose was the full 100%. And a pro
     id: "ai-can-help-users-understand",
     number: 4,
     title: "AI can help users understand, not just do.",
+    date: "2026-09-27",
     body: `While improving our employee selection feature, I explored a few ways AI could help.
 
 The obvious one was an input box where people could enter their criteria and let AI make the selection. But the person would still have to review whether AI had applied the criteria correctly.
@@ -89,6 +101,7 @@ This made me think that AI doesn't always need to take over a task, sometimes, i
     id: "small-tagging-problem",
     number: 5,
     title: "A small tagging problem was making customer insights harder to find.",
+    date: "2026-09-27",
     body: `While working on a user research tool, I noticed that people would create new tags for the same problem when analyzing multiple calls.
 
 You'd see things like:
@@ -119,6 +132,7 @@ It was a relatively small change, but it made the data much more useful. This al
     id: "bad-design-comes-down-to-care",
     number: 6,
     title: "Bad design comes down to care.",
+    date: "2026-09-27",
     body: `We usually attribute bad design to things like priorities, taste, resources, and timelines.
 
 But I think, in most cases, it comes down to care. Care for the people who will be using the design and the contexts they'll be using it in.
@@ -129,4 +143,59 @@ And once we understand how much the companies making these products actually car
 
 Good design starts with caring about the people who'll use it at the end of the day.`,
   },
+  {
+    id: "progress-the-user-doesnt-see",
+    number: 7,
+    title: "It ain't progress if the user doesn't see it.",
+    // A stand-in, the same as the other notes; change it to when you posted it.
+    date: "2026-09-27",
+    body: `Teams spend so much time making a product perfect that they forget to ship any of it. 🚢
+
+At one of my early companies, the product was clearly broken. So we decided to fix it properly — build a full design system first, then release it all at once. By the time we finished, the company had gone bankrupt 💀 Users never saw a single thing we fixed.
+
+I saw it again at another company. We redesigned our settings page five or six times 🔁 But none of it went live with our users.
+
+That's the thing with progress — we want to build the best experience for our users, but we forget that it needs to be made visible to them consistently ✨ so they feel the company is working towards solving for them.`,
+  },
+  {
+    id: "when-conversations-become-competitions",
+    number: 8,
+    title: "When conversations become competitions",
+    date: "2026-12-09",
+    url: "https://www.linkedin.com/pulse/when-conversations-become-competitions-karan-kapoor-cpjec/",
+  },
 ];
+
+/** "27 Sep 2026" */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const formatWritingDate = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+};
+
+/** The notes that have a page of their own here. */
+export const hostedWritings = writings.filter((w) => w.body);
+
+/** The note after this one, coming round to the first after the last. Only
+ *  notes with a page here: Next never sends the reader off the site. */
+export const nextWriting = (id: string) => {
+  const i = hostedWritings.findIndex((w) => w.id === id);
+  return i < 0 ? undefined : hostedWritings[(i + 1) % hostedWritings.length];
+};
+
+/** Newest first, for the list. */
+export const writingsNewestFirst = () =>
+  writings
+    .map((w, i) => ({ w, i }))
+    .sort((a, b) => b.w.date.localeCompare(a.w.date) || b.i - a.i)
+    .map(({ w }) => w);
+
+const NEW_FOR_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** The id of the most recent note, if it came out in the last week. */
+export const newWritingId = (now = Date.now()) => {
+  const latest = writingsNewestFirst()[0];
+  if (!latest) return undefined;
+  const age = now - new Date(`${latest.date}T00:00:00`).getTime();
+  return age >= 0 && age < NEW_FOR_MS ? latest.id : undefined;
+};
