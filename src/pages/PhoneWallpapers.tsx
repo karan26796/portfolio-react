@@ -497,11 +497,11 @@ export const PhoneCarousel: React.FC = () => {
         </div>
       </div>
 
+      <ThumbStrip set={set} active={active} onPick={goTo} />
+
       <p className="pw-place" aria-live="polite">
         {place(current)}
       </p>
-
-      <ThumbStrip set={set} active={active} onPick={goTo} />
     </section>
   );
 };
