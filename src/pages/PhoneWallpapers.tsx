@@ -3,12 +3,12 @@ import { flushSync } from "react-dom";
 import { Link, useNavigate, useSearchParams, type NavigateFunction } from "react-router-dom";
 import { LOCATIONS, ASPECT_RATIOS } from "./Gallery";
 import { getDominantPastelColor, toAccentTint } from "../utils/dominantColor";
-import { DETAIL_ROWS, WALLPAPER_STORIES, mapLinkUrl } from "../data/wallpaperStories";
+import { DETAIL_ROWS, WALLPAPER_STORIES, formatDetail, mapLinkUrl } from "../data/wallpaperStories";
 import "../styles/PhoneWallpapers.scss";
 
 // The drawn maps carry their outlines with them, so they load only when a
 // wallpaper is first turned over.
-const WallpaperMap = React.lazy(() => import("../components/WallpaperMap"));
+import WallpaperMap, { preloadMap } from "../components/WallpaperMap";
 
 /**
  * Phone wallpapers, kept minimal: a phone frame on a light page with the
@@ -83,6 +83,10 @@ export const PHONE_WALLPAPERS = [
     .map(Number)
     .filter((n) => !NEWEST.includes(n)),
 ].filter((n) => !HIDDEN.includes(n));
+
+/** For the details form: every wallpaper, shown or hidden, with its name. */
+export const EVERY_WALLPAPER = [...PHONE_WALLPAPERS, ...HIDDEN];
+export const wallpaperName = (n: number) => NAMES[n] ?? `Photo ${n}`;
 
 /** Everything, for whoever asks for it: the phone-shaped ones first, then the
  *  rest, centre-cropped by the phone like any wallpaper would be. */
@@ -457,6 +461,11 @@ export const PhoneCarousel: React.FC = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [flipped, flip]);
   const story = WALLPAPER_STORIES[current];
+  // The map for the wallpaper on screen starts loading now, so it's there
+  // by the time the card turns over.
+  useEffect(() => {
+    if (SHOW_INFO && story) preloadMap(current);
+  }, [current, story]);
   // Jumping to another wallpaper (thumbnail, neighbour, arrow key) puts the
   // card away before the strip starts to move.
   const goTo = useCallback(
@@ -515,16 +524,14 @@ export const PhoneCarousel: React.FC = () => {
                 aria-label={`About ${NAMES[current]}`}
               >
                 <div className="pw-card__map">
-                  <React.Suspense fallback={null}>
-                    <WallpaperMap photo={current} />
-                  </React.Suspense>
+                  <WallpaperMap photo={current} />
                 </div>
                 <div className="pw-card__text">
                   <dl className="pw-card__details">
                     {DETAIL_ROWS.filter((r) => story[r.key]).map((r) => (
                       <div key={r.key} className={`pw-card__row pw-card__row--${r.key}`}>
                         <dt>{r.label}</dt>
-                        <dd>{story[r.key]}</dd>
+                        <dd>{formatDetail(r.key, story[r.key])}</dd>
                       </div>
                     ))}
                   </dl>

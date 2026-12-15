@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
+import { readFileSync, writeFileSync } from 'fs';
 import type { IncomingMessage, ServerResponse } from 'http';
 
 type VercelLikeResponse = ServerResponse & {
@@ -55,6 +56,26 @@ function vercelApiDevPlugin(): Plugin {
 
       server.middlewares.use(async (req, res, next) => {
         const pathname = req.url?.split('?')[0];
+
+        // The wallpaper details form (/wallpapers/details) reads and saves
+        // src/data/wallpaperDetails.json through this. Dev server only: the
+        // built site has no such endpoint.
+        if (pathname === '/__dev/wallpaper-details') {
+          const path = resolve(process.cwd(), 'src/data/wallpaperDetails.json');
+          try {
+            if (req.method === 'POST') {
+              const data = JSON.parse(await readRequestBody(req));
+              if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Expected an object');
+              writeFileSync(path, JSON.stringify(data, null, 2) + '\n');
+            }
+            res.setHeader('Content-Type', 'application/json');
+            res.end(readFileSync(path, 'utf8'));
+          } catch (error) {
+            res.statusCode = 400;
+            res.end(JSON.stringify({ error: String(error) }));
+          }
+          return;
+        }
         const routes: Record<string, string> = {
           '/api/chat': 'api/chat.ts',
           '/api/github-contributions': 'api/github-contributions.ts',

@@ -57,6 +57,10 @@ const WritingArticle = React.lazy(() =>
 );
 // Photos as phone wallpapers, prints and postcards — not linked from the dock.
 const Wallpapers = React.lazy(() => import("./pages/Wallpapers"));
+// The form for each wallpaper's details: local dev server only.
+const WallpaperDetailsForm = import.meta.env.DEV
+  ? React.lazy(() => import("./pages/WallpaperDetailsForm"))
+  : null;
 // Hidden for now — no route or tab points at it. Uncomment this and the route
 // below (and the tab in Dock.tsx) to bring it back.
 // const Details = React.lazy(() => import("./pages/Details"));
@@ -179,6 +183,9 @@ const AppShell: React.FC = () => {
             <Route path="/writing" element={<Writing />} />
             <Route path="/writing/:noteId" element={<WritingArticle />} />
             <Route path="/wallpapers" element={<Wallpapers />} />
+            {WallpaperDetailsForm && (
+              <Route path="/wallpapers/details" element={<WallpaperDetailsForm />} />
+            )}
             <Route path="/wallpapers/:mode" element={<Wallpapers />} />
             {/* <Route path="/details" element={<Details />} /> */}
             <Route path="/figma-training" element={<TrainingList />} />

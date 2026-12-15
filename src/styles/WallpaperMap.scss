@@ -102,3 +102,27 @@
     fill: #2f5d78;
   }
 }
+
+/* The stand-in while a map loads, or for a place with no drawing yet. */
+.wmap--pin {
+  .wmap__grid path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 6;
+    opacity: 0.7;
+  }
+
+  .wmap__pin {
+    fill: #ea4335;
+    stroke: #b31412;
+    stroke-width: 1.5;
+  }
+
+  .wmap__pin-dot {
+    fill: #7a0f0d;
+  }
+
+  .wmap__pin-shadow {
+    fill: rgba(0, 0, 0, 0.18);
+  }
+}

@@ -5,21 +5,25 @@
  * For each place it asks OpenStreetMap (through the Overpass API) for the
  * water, rivers, roads, trails, buildings, glaciers and coastline around the
  * spot, projects them into a 360×360 box, and writes the outlines as SVG path
- * data to src/data/wallpaperMaps.json. The page then draws them in its own
- * colours (src/components/WallpaperMap.tsx), so nothing is fetched from a map
- * service when someone visits.
+ * data to src/data/maps/<photo>.json, one file per place. The page then draws
+ * them in its own colours (src/components/WallpaperMap.tsx), so nothing is
+ * fetched from a map service when someone visits.
  *
- *   node scripts/build-wallpaper-maps.mjs
+ *   node scripts/build-wallpaper-maps.mjs          places with no map yet
+ *   node scripts/build-wallpaper-maps.mjs 48 49    just these photos
+ *   node scripts/build-wallpaper-maps.mjs --all    every place again
  *
- * Run it again after changing PLACES below. Map data © OpenStreetMap
+ * Places come from PLACES below, then any photo in wallpaperDetails.json with
+ * coordinates (filled in on the details form). Map data © OpenStreetMap
  * contributors, ODbL.
  */
-import { writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const OUT = resolve(here, "../src/data/wallpaperMaps.json");
+const OUT = resolve(here, "../src/data/maps");
+const DETAILS = resolve(here, "../src/data/wallpaperDetails.json");
 const SIZE = 360;
 
 /**
@@ -176,8 +180,28 @@ function build(place, data) {
   return { name: place.name, feature, label, layers: joined };
 }
 
+// Photos with coordinates on the details form, and no hand-tuned entry
+// above: a town-sized square around the spot, named by the first part of
+// its location.
+const details = JSON.parse(readFileSync(DETAILS, "utf8"));
+const places = { ...PLACES };
+for (const [photo, d] of Object.entries(details)) {
+  if (places[photo] || d.lat == null || d.lng == null) continue;
+  places[photo] = { name: (d.location || "").split(",")[0].trim(), lat: d.lat, lng: d.lng, span: 0.012 };
+}
+
+const args = process.argv.slice(2);
+const wanted = args.includes("--all")
+  ? Object.keys(places)
+  : args.length
+    ? args.filter((a) => places[a])
+    : Object.keys(places).filter((p) => !existsSync(resolve(OUT, `${p}.json`)));
+if (!wanted.length) console.log("Every place already has a map (--all to redraw them).");
+mkdirSync(OUT, { recursive: true });
+
 const out = {};
-for (const [photo, place] of Object.entries(PLACES)) {
+for (const photo of wanted) {
+  const place = places[photo];
   const pad = place.span * 0.75;
   const kx = Math.cos((place.lat * Math.PI) / 180);
   const bbox = [place.lat - pad, place.lng - pad / kx, place.lat + pad, place.lng + pad / kx].map((n) => n.toFixed(5)).join(",");
@@ -196,8 +220,6 @@ out geom;`;
   out[photo] = build(place, data);
   const sizes = Object.entries(out[photo].layers).map(([k, v]) => `${k} ${(v.length / 1024).toFixed(1)}k`);
   console.log(sizes.join(", ") || "nothing found", out[photo].feature ? "· outline ✓" : "");
+  writeFileSync(resolve(OUT, `${photo}.json`), JSON.stringify(out[photo]));
   await new Promise((r) => setTimeout(r, 1500));
 }
-
-writeFileSync(OUT, JSON.stringify(out) + "\n");
-console.log(`Wrote ${OUT}`);
