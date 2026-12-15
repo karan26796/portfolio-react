@@ -48,7 +48,7 @@ const WALLPAPER_ONLY: Record<number, string> = {
   46: "Fushimi Inari, Kyoto, Japan",
   47: "Palais Garnier, Paris, France",
   48: "Tokyo skyline, Japan",
-  49: "Hillside house in the forest",
+  49: "Hillside house in the forest - Munnar",
 };
 
 /** Wallpaper names that differ from the gallery's captions: every
@@ -64,18 +64,25 @@ const RENAMED: Record<number, string> = {
 /** Every wallpaper's name. */
 const NAMES: Record<number, string> = { ...LOCATIONS, ...WALLPAPER_ONLY, ...RENAMED };
 
+/** The info button and the card it turns over (map, location, story).
+ *  Off until the details in wallpaperStories.ts are filled in. */
+const SHOW_INFO = false;
+
+/** Kept in public/gallery and named above, but left out of the carousel. */
+const HIDDEN = [44];
+
 const phoneShaped = ALL.filter((n) => ratio(n) <= MAX_PHONE_RATIO);
-/** The Japan photos, newest, come in third: the carousel opens on the
- *  third wallpaper, so it opens on Mt Fuji. */
-const JAPAN = [44, 45, 46, 48];
+/** The newest photos come in third: the carousel opens on the third
+ *  wallpaper, so it opens on Lake Kawaguchi, with Paris fifth. */
+const NEWEST = [45, 46, 47, 48];
 export const PHONE_WALLPAPERS = [
   ...phoneShaped.slice(0, 2),
-  ...JAPAN,
+  ...NEWEST,
   ...phoneShaped.slice(2),
   ...Object.keys(WALLPAPER_ONLY)
     .map(Number)
-    .filter((n) => !JAPAN.includes(n)),
-];
+    .filter((n) => !NEWEST.includes(n)),
+].filter((n) => !HIDDEN.includes(n));
 
 /** Everything, for whoever asks for it: the phone-shaped ones first, then the
  *  rest, centre-cropped by the phone like any wallpaper would be. */
@@ -536,7 +543,7 @@ export const PhoneCarousel: React.FC = () => {
             <span className="pw-lock__date">{date}</span>
             <span className="pw-lock__time">{time}</span>
           </span>
-          {story && (
+          {SHOW_INFO && story && (
             <button
               type="button"
               className={`pw-info${flipped ? " is-on" : ""}`}
