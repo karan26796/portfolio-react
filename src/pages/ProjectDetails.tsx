@@ -4,10 +4,11 @@ import rehypeRaw from 'rehype-raw';
 import { useParams, useNavigate } from "react-router-dom";
 import "../styles/ProjectDetails.scss";
 import { useProjects } from "../utils/useProjects";
-import { NO_CASE_STUDY_IDS } from "../utils/ProjectSummaries";
+import { NO_CASE_STUDY_IDS, unlistedProjectSummaries } from "../utils/ProjectSummaries";
 import ProjectDetailsSkeleton from "../components/ProjectDetailsSkeleton";
 import ImageWithSkeleton from "../components/ImageWithSkeleton";
 import CustomVideo from "../components/CustomVideo";
+import HtmlAnimation from "../components/HtmlAnimation";
 import ScrollyBeforeAfter, { ScrollyBeforeSlot, ScrollyAfterSlot } from "../components/ScrollyBeforeAfter";
 import ScrollWipeCompare from "../components/ScrollWipeCompare";
 import AwardProgramCTA from "../components/skeletons/AwardProgramCTA";
@@ -70,9 +71,10 @@ const ProjectDetails: React.FC = () => {
   // Fetch the list of all projects dynamically
   const { projects: projectSummaries, loading: projectsLoading } = useProjects();
 
-  const projectSummary = projectSummaries.find(
-    (summary) => summary.id === projectId
-  );
+  // An unlisted project isn't in the list, but its page still opens by link.
+  const projectSummary =
+    projectSummaries.find((summary) => summary.id === projectId) ??
+    unlistedProjectSummaries.find((summary) => summary.id === projectId);
 
   // Filter to only include projects that have valid case study content
   const validProjectList = projectSummaries
@@ -484,7 +486,10 @@ const ProjectDetails: React.FC = () => {
                                 </ScrollReveal>
                               );
                             },
-                            "scrolly-before-after": ({ node, children, ...props }: any) => (
+                            "html-animation": ({ node, ...props }: any) => (
+                              <HtmlAnimation src={props.src} caption={props.caption} ratio={props.ratio} />
+                            ),
+                            "scrolly-before-after":({ node, children, ...props }: any) => (
                               <ScrollyBeforeAfter
                                 before={props.before}
                                 after={props.after}

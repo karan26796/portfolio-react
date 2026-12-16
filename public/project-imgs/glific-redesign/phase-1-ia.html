@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glific side nav transition</title>
+<meta name="claude:search" content="An animated before-and-after of Glific's navigation. The old sidebar, with every group open, loses its items one by one until it is the new left panel, then the items it gave up, and the floating Ask Glific button, build a closed icon strip on the right that opens on one menu. A case-study motion piece with a replay button.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1411);--ink:light-dark(#18181b,#eef2ef);--mut:light-dark(#71717a,#9aa39d);--line:light-dark(#e4e4e7,#26302a);--g:#11452B}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+html,body{height:100%}
+main{height:100%;display:grid;place-items:center;padding:24px}
+.fit{position:relative;cursor:pointer;border-radius:18px;overflow:hidden;background:#F5F5F5;box-shadow:0 0 0 1px var(--line);justify-self:center}
+#stage{position:absolute;left:0;top:0;width:820px;height:880px;transform-origin:0 0;font-family:Inter,sans-serif;color:#18181B}
+
+/* the left panel, old look first */
+#L{position:absolute;left:24px;top:24px;bottom:24px;width:270px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #E4E4E7;display:flex;flex-direction:column;overflow:hidden;font-family:Heebo,Inter,sans-serif;padding-bottom:4px}
+.o{display:flex;align-items:center;gap:12px;height:23px;padding:0 18px;font-size:14px;color:#555;white-space:nowrap;flex:none;
+  transition:height .6s,padding .6s,margin .6s,font-size .6s,color .6s,background .4s,border-radius .6s}
+.o svg{width:16px;height:16px;stroke-width:1.6;color:#8a8a8a;flex:none;transition:color .6s,width .6s,height .6s}
+.o .l{transition:opacity .25s}
+.o.sub{padding-left:46px;height:21px;font-size:13.5px}
+.o.head::after{content:"";margin-left:auto;width:7px;height:7px;border-right:1.6px solid #999;border-bottom:1.6px solid #999;transform:rotate(45deg) translateY(-3px)}
+.o.logo{height:44px}
+.o.logo .l{background:#1c5f2f;color:#fff;font:700 17px Heebo,sans-serif;padding:3px 9px;border-radius:7px;box-shadow:3px 3px 0 #6cbf6a;transition:background .6s,box-shadow .6s}
+.o.bal{background:#EDF5EE;height:32px;color:#222}
+.o.bal b{margin-left:auto;color:#3e9b55;font-weight:500}
+.o.ask{margin:8px 12px 0;border-radius:12px;background:#EDF5EE;color:#2e7d43;height:32px}
+.o.ask svg{color:#2e7d43}
+.o.acct{border-top:1px solid #eee;margin-top:6px;height:38px;color:#222}
+.o.sep{height:13px}.o.sep::before{content:"";flex:1;border-top:1px solid #eee}
+.o.grow{flex:1;height:auto}
+.o.red{background:#FFE1E2;color:#AB2C30}.o.red svg{color:#AB2C30}.o.red.head::after{border-color:#AB2C30}
+.o .l{display:inline-block}
+.o.hit{animation:hit .6s}
+@keyframes hit{40%{background:#E7ECEA}}
+.o.div{height:13px}.o.div::before{content:"";flex:1;border-top:1px solid #E4E4E7}
+
+/* the left panel, today's look */
+#L.new{font-family:Inter,sans-serif}
+#L.new .o{height:40px;font-size:15px;font-weight:500;color:#3f3f46;padding:0 12px;margin:0 10px;border-radius:10px}
+#L.new .o svg{width:18px;height:18px;stroke-width:1.75;color:#52525b}
+#L.new .o.logo{height:56px;margin:0 6px}
+#L.new .o.logo .l{background:none;box-shadow:none;color:#11452B;font:700 19px Inter,sans-serif;padding:0}
+#L.new .o.cur{background:#E7ECEA;color:#11452B}#L.new .o.cur svg{color:#11452B}
+#L.new .o.bal{background:none}
+#L.new .o.bal b{color:#11452B;font-weight:600}
+#L.new .o.acct{height:54px;margin:6px 0 0;padding:0 22px;border-radius:0;border-top-color:#E4E4E7}
+#L.new .o.div{height:13px;margin:0 20px}#L.new .o.grow{height:auto}
+
+/* the closed right panel */
+#R{opacity:0;transition:opacity .4s;position:absolute;right:24px;top:24px;bottom:24px;width:60px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #E4E4E7;display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:6px}
+#R.show{opacity:1}
+#R .grow{flex:1}
+.slot{position:relative;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#3f3f46;opacity:0;transition:opacity .3s}
+.slot svg{width:19px;height:19px;stroke-width:1.75}
+.slot.on{opacity:1}
+.slot.hit{animation:hit .6s}
+.slot.ai{color:#5B4B8A}
+.slot.sel{background:#E7ECEA;color:#11452B;opacity:1}
+
+/* the right panel, open on Schedule */
+#P{position:absolute;right:92px;top:24px;bottom:24px;width:0;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #E4E4E7;overflow:hidden;opacity:0;transition:width .5s cubic-bezier(.2,.7,.2,1),opacity .2s}
+#P.open{width:340px;opacity:1}
+#P .in{width:340px;padding:16px;display:flex;flex-direction:column;gap:14px;opacity:0;transition:opacity .4s .3s}
+#P.open .in{opacity:1}
+.ph{display:flex;align-items:center;gap:8px}
+.ph h2{font-size:18px;font-weight:600;margin:0;flex:1}
+
+.tip{position:absolute;right:50px;top:50%;transform:translateY(-50%);background:#18181B;color:#fff;font-size:13px;font-weight:500;padding:4px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.slot.on .tip{opacity:1}
+#R.quiet .tip{opacity:0}
+
+/* items in transit */
+.chip{position:absolute;z-index:9;display:flex;align-items:center;gap:10px;padding:0 12px;height:32px;border-radius:9px;background:#fff;box-shadow:0 6px 18px rgba(17,69,43,.16),0 0 0 1px #E4E4E7;font:500 14px Inter,sans-serif;color:#18181B;white-space:nowrap;pointer-events:none;transition:height .4s,gap .4s}
+.chip svg{width:16px;height:16px;stroke-width:1.75;flex:none}
+.chip .l{display:block;max-width:180px;overflow:hidden;transition:max-width .45s,opacity .3s}
+.chip.mini{gap:0;height:40px}
+.chip.mini .l{max-width:0;opacity:0}
+.chip.ai{color:#5B4B8A}
+.chip.fab{height:44px;border-radius:22px;background:#EDF5EE;color:#2e7d43;box-shadow:0 6px 18px rgba(17,69,43,.18);font-weight:600}
+.chip.hit{animation:hit .6s}
+/* embedded in the portfolio (?embed): the grey stage is the whole page */
+html.embed,html.embed body{background:transparent}
+html.embed main{padding:0}
+html.embed .fit{border-radius:0;box-shadow:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="fit" id="fit">
+    <div id="stage">
+      <div id="L"></div>
+      <div id="P"><div class="in">
+        <div class="ph"><h2>Schedule</h2></div>
+      </div></div>
+      <div id="R"><div id="top" style="display:contents"></div><div class="grow"></div><div id="foot" style="display:contents"></div></div>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+const EMBED = new URLSearchParams(location.search).has("embed");
+if (EMBED) document.documentElement.classList.add("embed");
+const ICONS = {"discord":"<path fill=\"currentColor\" stroke=\"none\" d=\"M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.618-1.25.077.077 0 0 0-.078-.037 19.74 19.74 0 0 0-4.885 1.515.07.07 0 0 0-.032.028C.533 9.046-.319 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.873-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.927 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .079.009c.12.099.246.198.373.292a.077.077 0 0 1-.007.128 12.3 12.3 0 0 1-1.873.891.076.076 0 0 0-.041.107c.36.698.772 1.363 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029ZM8.02 15.331c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.332-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.332-.946 2.418-2.157 2.418Z\"/>","message-square":"<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","book-copy":"<path d=\"M5 7a2 2 0 0 0-2 2v11\"/><path d=\"M5.803 18H5a2 2 0 0 0 0 4h9.5a.5.5 0 0 0 .5-.5V21\"/><path d=\"M9 15V4a2 2 0 0 1 2-2h9.5a.5.5 0 0 1 .5.5v14a.5.5 0 0 1-.5.5H11a2 2 0 0 1 0-4h10\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","smartphone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","workflow":"<rect width=\"8\" height=\"8\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M7 11v4a2 2 0 0 0 2 2h4\"/><rect width=\"8\" height=\"8\" x=\"13\" y=\"13\" rx=\"2\"/>","sheet":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><line x1=\"3\" x2=\"21\" y1=\"9\" y2=\"9\"/><line x1=\"3\" x2=\"21\" y1=\"15\" y2=\"15\"/><line x1=\"9\" x2=\"9\" y1=\"9\" y2=\"21\"/><line x1=\"15\" x2=\"15\" y1=\"9\" y2=\"21\"/>","webhook":"<path d=\"M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2\"/><path d=\"m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06\"/><path d=\"m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8\"/>","life-buoy":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m4.93 4.93 4.24 4.24\"/><path d=\"m14.83 9.17 4.24-4.24\"/><path d=\"m14.83 14.83 4.24 4.24\"/><path d=\"m9.17 14.83-4.24 4.24\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/>","award":"<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\"/><circle cx=\"12\" cy=\"8\" r=\"6\"/>","zap":"<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/>","mouse-pointer-click":"<path d=\"M14 4.1 12 6\"/><path d=\"m5.1 8-2.9-.8\"/><path d=\"m6 12-1.9 2\"/><path d=\"M7.2 2.2 8 5.1\"/><path d=\"M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z\"/>","file-text":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","clipboard-list":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/>","alarm-clock":"<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2 2\"/><path d=\"M5 3 2 6\"/><path d=\"m22 6-3-3\"/><path d=\"M6.38 18.7 4 21\"/><path d=\"M17.64 18.67 20 21\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","bot":"<path d=\"M12 8V4H8\"/><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\"/><path d=\"M2 14h2\"/><path d=\"M20 14h2\"/><path d=\"M15 13v2\"/><path d=\"M9 13v2\"/>","chart-network":"<path d=\"m13.11 7.664 1.78 2.672\"/><path d=\"m14.162 12.788-3.324 1.424\"/><path d=\"m20 4-6.06 1.515\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><circle cx=\"12\" cy=\"6\" r=\"2\"/><circle cx=\"16\" cy=\"12\" r=\"2\"/><circle cx=\"9\" cy=\"15\" r=\"2\"/>","settings-2":"<path d=\"M14 17H5\"/><path d=\"M19 7h-9\"/><circle cx=\"17\" cy=\"17\" r=\"3\"/><circle cx=\"7\" cy=\"7\" r=\"3\"/>","folder":"<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>","users-round":"<path d=\"M18 21a8 8 0 0 0-16 0\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\"/>","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>","ban":"<path d=\"M4.929 4.929 19.07 19.071\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","at-sign":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","building-2":"<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\"/><path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\"/><path d=\"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2\"/><path d=\"M10 6h4\"/><path d=\"M10 10h4\"/><path d=\"M10 14h4\"/><path d=\"M10 18h4\"/>","headphones":"<path d=\"M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3\"/>","circle-help":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","circle-user":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662\"/>","calendar-days":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","activity":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","ticket":"<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"/><path d=\"M13 5v2\"/><path d=\"M13 17v2\"/><path d=\"M13 11v2\"/>","book-open":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","library-big":"<rect width=\"8\" height=\"18\" x=\"3\" y=\"3\" rx=\"1\"/><path d=\"M7 3v18\"/><path d=\"M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>"};
+/* the old sidebar with every group open: [id, label, icon, kind] */
+const OLD = [
+  ["logo", "Glific", "", "logo"],
+  ["bal", "WhatsApp balance", "", "bal"],
+  ["chats", "Chats", "message-square"],
+  ["wag", "WhatsApp Groups", "users", "head"],
+  ["gchats", "Group Chats", "message-circle", "sub"],
+  ["gcoll", "Group Collections", "book-copy", "sub"],
+  ["polls", "Group Polls", "list-checks", "sub"],
+  ["phones", "WhatsApp Phones", "smartphone", "sub"],
+  ["flows", "Flows", "workflow", "head"],
+  ["flowsSub", "Flows", "workflow", "sub"],
+  ["sheets", "Google sheets", "sheet", "sub"],
+  ["webhook", "Webhook logs", "webhook", "sub"],
+  ["tickets", "Support tickets", "life-buoy", "sub"],
+  ["certs", "Certificates", "award", "sub"],
+  ["qt", "Quick tools", "zap", "head"],
+  ["interactive", "Interactive Msg", "mouse-pointer-click", "sub"],
+  ["hsm", "HSM Templates", "file-text", "sub"],
+  ["forms", "WhatsApp Forms", "clipboard-list", "sub"],
+  ["triggers", "Triggers", "alarm-clock", "sub"],
+  ["search", "Searches", "search", "sub"],
+  ["speed", "Speed Sends", "send", "sub"],
+  ["notif", "Notifications", "bell"],
+  ["ai", "AI toolkit", "bot"],
+  ["da", "Data Analytics", "chart-network"],
+  ["manage", "Manage", "settings-2", "head"],
+  ["coll", "Collections", "folder", "sub"],
+  ["staff", "Staff", "users-round", "sub"],
+  ["contacts", "Contacts", "user", "sub"],
+  ["blocked", "Blocked contacts", "ban", "sub"],
+  ["vars", "Contact variables", "at-sign", "sub"],
+  ["tags", "Tags", "tag", "sub"],
+  ["orgs", "Organizations", "building-2", "sub"],
+  ["consult", "Consulting", "headphones", "sub"],
+  ["sep", "", "", "sep"],
+  ["resources", "Resources", "circle-help"],
+  ["discord", "Discord", "discord"],
+  ["sp", "", "", "grow"],
+  ["acct", "NGO Main Account", "circle-user", "acct"],
+];
+/* the closed right panel, top to foot: [old id, new name, icon, place] */
+const RIGHT = [
+  ["ask", "Glific AI", "sparkles", "top"],
+  ["triggers", "Schedule", "calendar-days", "top"],
+  ["webhook", "Logs", "activity", "top"],
+  ["notif", "Notifications", "bell", "top"],
+  ["tickets", "Support tickets", "ticket", "top"],
+  ["resources", "Resources", "book-open", "foot"],
+  ["discord", "Raise a ticket", "discord", "foot"],
+];
+/* the left panel's trim, one item at a time */
+/* what stays a tab of its own in today's left panel; everything else turns red first */
+const KEEP = ["logo", "bal", "chats", "flows", "qt", "ai", "da", "manage", "sp", "acct"];
+const STEPS = [
+  ["mark"],
+  ["park", "webhook"], ["park", "tickets"], ["park", "triggers"], ["park", "notif"], ["park", "resources"], ["park", "discord"],
+  ["del"], ["move", "bal", "acct"],
+  ["rename", "flows"], ["rename", "qt", "Library", "library-big"], ["rename", "ai", "AI assistants", "bot"],
+  ["rename", "da", "Analytics", "chart-column"], ["rename", "manage", "Contacts", "users"],
+];
+
+const st = document.getElementById("stage"), fit = document.getElementById("fit"), L = document.getElementById("L");
+const W = EMBED ? 1320 : 820, H = 880;   // embedded, the stage is 3:2: the extra width is the empty middle
+st.style.width = W + "px"; st.style.height = H + "px";   // the CSS size is the standalone one
+const PARK_X = EMBED ? Math.round((294 + W - 84) / 2 - 80) : 318;
+let s = 1;
+const scale = () => {
+  const m = fit.parentElement, cs = getComputedStyle(m);
+  s = Math.min((m.clientWidth - parseFloat(cs.paddingLeft) * 2) / W, (m.clientHeight - parseFloat(cs.paddingTop) * 2) / H, 2);
+  st.style.transform = `scale(${s})`; fit.style.width = W * s + "px"; fit.style.height = H * s + "px";
+};
+const ro = new ResizeObserver(scale); ro.observe(fit.parentElement); addEventListener("resize", scale);
+
+const svg = (n) => n ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ""}</svg>` : "";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const K = reduce ? 0.01 : 1;
+/* one clock for every wait and flight, so a pause holds the whole piece */
+let pausedAt = null, lost = 0, held = [];
+const now = () => (pausedAt ?? performance.now()) - lost;
+const wait = (ms) => { const end = now() + ms * K; return new Promise(r => { const f = () => now() >= end ? r() : requestAnimationFrame(f); f(); }); };
+const tell = () => { if (EMBED) parent.postMessage({ glificAnim: "state", playing: pausedAt === null }, "*"); };
+function pause() {
+  if (pausedAt !== null) return;
+  pausedAt = performance.now();
+  held = document.getAnimations().filter(a => a.playState === "running"); held.forEach(a => a.pause());
+  tell();
+}
+function resume() {
+  if (pausedAt === null) return;
+  lost += performance.now() - pausedAt; pausedAt = null;
+  held.forEach(a => a.play()); held = [];
+  tell();
+}
+addEventListener("message", (e) => { if (e.data?.glificAnim === "pause") pause(); else if (e.data?.glificAnim === "play") resume(); });
+const $ = (id) => L.querySelector(`[data-id="${id}"]`);
+const pos = (el) => { const a = el.getBoundingClientRect(), b = st.getBoundingClientRect(); return { x: (a.left - b.left) / s, y: (a.top - b.top) / s, h: a.height / s }; };
+const ease = (t) => t < .5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
+const pulse = (el) => { el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit"); };
+
+const row = ([id, l, ic, k]) => k === "bal" ? `<div class="o bal" data-id="${id}"><span class="l">${l}</span><b>$92.35</b></div>`
+  : `<div class="o ${k || ""}" data-id="${id}">${svg(ic)}<span class="l">${l}</span></div>`;
+
+function build() {
+  L.className = "";
+  L.innerHTML = OLD.map(row).join("");
+  for (const p of ["top", "foot"]) document.getElementById(p).innerHTML = RIGHT.filter(r => r[3] === p)
+    .map(([id, n, ic]) => `<div class="slot${id === "ask" ? " ai" : ""}" data-r="${id}">${svg(ic)}<span class="tip">${n}</span></div>`).join("");
+  st.querySelectorAll(".chip").forEach(c => c.remove());
+  document.getElementById("P").classList.remove("open");
+  document.getElementById("R").classList.remove("show", "quiet");
+}
+
+function chip(r) {
+  const p = pos(r), c = document.createElement("div");
+  c.className = "chip";
+  c.innerHTML = (r.querySelector("svg")?.outerHTML || "") + `<span class="l">${r.querySelector(".l").textContent}</span>`;
+  c.style.left = p.x + 8 + "px"; c.style.top = p.y + (p.h - 32) / 2 + "px";
+  st.appendChild(c); return c;
+}
+function fly(c, to, dur = 720, arc = 36) {
+  const x0 = c.offsetLeft, y0 = c.offsetTop, t0 = now(), d = dur * K;
+  return new Promise(res => {
+    const f = () => {
+      const t = Math.min(1, (now() - t0) / d), p = ease(t), q = to();
+      c.style.left = x0 + (q.x - x0) * p + "px";
+      c.style.top = y0 + (q.y - y0) * p - Math.sin(Math.PI * p) * arc + "px";
+      t < 1 ? requestAnimationFrame(f) : res();
+    };
+    requestAnimationFrame(f);
+  });
+}
+async function shut(r, keep) {
+  const h = r.offsetHeight;
+  r.style.overflow = "hidden";
+  await r.animate([{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0, paddingTop: 0, paddingBottom: 0, marginTop: 0, marginBottom: 0, borderTopWidth: 0 }],
+    { duration: 450 * K, easing: "ease-in-out", fill: "forwards" }).finished;
+  keep ? r.getAnimations().forEach(a => a.cancel()) : r.remove();
+}
+async function open(r) {
+  r.style.overflow = "hidden";
+  const h = r.offsetHeight;
+  await r.animate([{ height: "0px", opacity: 0 }, { height: h + "px", opacity: 1 }], { duration: 450 * K, easing: "ease-in-out" }).finished;
+  r.style.overflow = "";
+}
+/* the old name slides up and out, the new one slides up into its place */
+async function relabel(el, text, icon, ms = 260) {
+  const l = el.querySelector(".l"), g = el.querySelector("svg");
+  await Promise.all([l, g].filter(Boolean).map(x => x.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-12px)", opacity: 0 }], { duration: ms * K, easing: "ease-in", fill: "forwards" }).finished));
+  l.textContent = text;
+  if (icon) g.outerHTML = svg(icon);
+  const n = [l, el.querySelector("svg")].filter(Boolean);
+  n.forEach(x => x.getAnimations().forEach(a => a.cancel()));
+  await Promise.all(n.map(x => x.animate([{ transform: "translateY(12px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: ms * K, easing: "ease-out" }).finished));
+}
+
+const parked = [];
+const DO = {
+  async mark() {
+    for (const r of L.querySelectorAll(".o")) {
+      if (KEEP.includes(r.dataset.id) || !r.querySelector(".l")?.textContent) continue;
+      r.classList.add("red"); await wait(30);
+    }
+    await wait(700);
+  },
+  /* everything still red goes, top to bottom */
+  async del() {
+    const gone = [];
+    for (const r of L.querySelectorAll(".o.red, .o.sep")) { gone.push(shut(r)); await wait(40); }
+    await Promise.all(gone); await wait(200);
+  },
+  async rename(id, text, icon) {
+    const r = $(id); r.classList.remove("head"); pulse(r);
+    if (text) await relabel(r, text, icon, 200); else await wait(150);
+  },
+  async park(id) {
+    const r = $(id), c = chip(r), i = parked.length;
+    c.dataset.id = id; parked.push(c);
+    shut(r);
+    return fly(c, () => ({ x: PARK_X, y: 150 + i * 46 }), 600, 24);
+  },
+  async move(id, before) {
+    const r = $(id), c = chip(r);
+    await shut(r, true);
+    $(before).before(r);
+    const shown = open(r);
+    await fly(c, () => { const p = pos(r); return { x: p.x + 8, y: p.y + (p.h - 32) / 2 }; }, 600, 0);
+    c.remove(); await shown;
+  },
+};
+
+let run = 0;
+async function play() {
+  const me = ++run, live = () => me === run;
+  build(); parked.length = 0;
+  // today, with no right panel, Ask Glific floats at the bottom right of the screen
+  const fab = document.createElement("div");
+  fab.className = "chip fab"; fab.dataset.id = "ask";
+  fab.innerHTML = svg("sparkles") + '<span class="l">Ask Glific</span>';
+  st.appendChild(fab);
+  fab.style.left = W - 24 - fab.offsetWidth + "px"; fab.style.top = H - 24 - fab.offsetHeight + "px";
+  await wait(1300); if (!live()) return;
+
+  // 1. the sidebar gives up its items, one at a time, until it is today's left panel
+  const going = [];
+  for (const [k, ...a] of STEPS) {
+    const p = DO[k](...a); going.push(p);
+    if (k === "park" || k === "move") await wait(180); else await p;   // the balance moves while the tabs rename
+    if (!live()) return;
+  }
+  await Promise.all(going); if (!live()) return;
+  // Home, the dividers, then the new look
+  const home = document.createElement("div");
+  home.className = "o"; home.dataset.id = "home"; home.innerHTML = svg("house") + '<span class="l">Home</span>';
+  $("chats").before(home); await open(home); if (!live()) return;
+  const d1 = Object.assign(document.createElement("div"), { className: "o div" }), d2 = d1.cloneNode();
+  $("qt").before(d1); $("manage").before(d2);
+  await Promise.all([open(d1), open(d2)]); await wait(400); if (!live()) return;
+  L.classList.add("new"); document.getElementById("R").classList.add("show");   // the empty right panel comes in with the new look
+  await wait(600); home.classList.add("cur");
+  await wait(150); if (!live()) return;
+
+  // 2. what it gave up becomes the closed right panel: they all take their new names at once, where they wait;
+  //    then they go across fast, Glific AI first, from the screen's corner to the top of the panel
+  parked.push(st.querySelector(".chip.fab"));
+  const at = (el) => () => { const p = pos(el); return { x: p.x, y: p.y }; };
+  await Promise.all(RIGHT.map(async ([id, name, icon]) => {
+    const c = parked.find(p => p.dataset.id === id);
+    if (id === "ask") c.classList.add("ai");
+    if (c.querySelector(".l").textContent === name) { c.querySelector("svg").outerHTML = svg(icon); pulse(c); }
+    else await relabel(c, name, icon, 380);
+  }));
+  if (!live()) return;
+  await wait(200); if (!live()) return;
+  const go = async ([id]) => {
+    const c = parked.find(p => p.dataset.id === id), slot = st.querySelector(`[data-r="${id}"]`);
+    c.classList.remove("fab"); c.classList.add("mini");
+    await fly(c, at(slot), 840, 10);
+    c.remove(); slot.classList.add("on"); pulse(slot);
+  };
+  await go(RIGHT[0]); if (!live()) return;
+  const rest = [];
+  for (const r of RIGHT.slice(1)) { rest.push(go(r)); await wait(90); if (!live()) return; }
+  await Promise.all(rest); if (!live()) return;
+  // 3. the right panel opens on one of its menus
+  await wait(600); if (!live()) return;
+  const pick = st.querySelector('[data-r="triggers"]');
+  pick.classList.add("sel"); pulse(pick);
+  await wait(250); document.getElementById("P").classList.add("open"); document.getElementById("R").classList.add("quiet");
+  await wait(700); if (!live()) return;
+  // embedded, it loops like a video
+  if (EMBED) { await wait(1800); if (live()) play(); }
+}
+
+fit.addEventListener("click", () => { resume(); play(); });   // a click on the container plays it again
+build(); scale();
+play();
+}
+</script>
+</body>
+</html>

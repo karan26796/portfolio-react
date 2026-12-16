@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glific flow editor transition</title>
+<meta name="claude:search" content="An animated before-and-after of Glific's flow editor. The old canvas, with its row of language links and floating buttons, opens a step in a Send Message dialog; the dialog becomes the step panel on the right, the language links become one button, and the steps restyle with names, problems marked on the step, between the collapsed menu and the right strip. A case-study motion piece; click to replay.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#fff}
+main{height:100%;display:grid;place-items:center;padding:24px}
+.fit{position:relative;border-radius:18px;overflow:hidden;background:#F5F5F5;box-shadow:0 0 0 1px #e4e4e7;cursor:pointer}
+#stage{position:absolute;left:0;top:0;width:1260px;height:700px;transform-origin:0 0;overflow:hidden}
+
+/* every piece is placed by the script; changes of place, size and look are eased */
+.e{position:absolute;display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;font:400 15px/1.25 Roboto,Inter,sans-serif;color:#333;border:0 solid transparent;
+  transition:left .7s cubic-bezier(.65,0,.35,1),top .7s cubic-bezier(.65,0,.35,1),width .7s cubic-bezier(.65,0,.35,1),height .45s ease-in-out,background .6s,border-color .6s,border-radius .6s,box-shadow .3s,opacity .4s,transform .4s,color .6s}
+.e svg{width:18px;height:18px;stroke-width:1.75;flex:none}
+.bar{display:block;height:8px;border-radius:4px;background:#D4D4D8;flex:none}
+.col{display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.fill{flex:1}
+
+/* the old editor (Roboto, flat blues, a grid) */
+.pg-o{background-color:#FAFBFC;background-image:linear-gradient(#E9EEF3 1px,transparent 1px),linear-gradient(90deg,#E9EEF3 1px,transparent 1px);background-size:22px 22px}
+.o-langs{justify-content:flex-end;gap:10px;font-size:15px;color:#555}
+.o-langs a{color:#2F8FDB;text-decoration:underline}
+.o-start{font:500 13px Roboto,sans-serif;color:#9CC3E6;letter-spacing:.04em;justify-content:center}
+.o-hd{border-radius:10px 10px 0 0;color:#fff;font-size:16px;justify-content:center}
+.o-hd.send{background:#3498DB}.o-hd.wait{background:#4E7BB0}.o-hd.hook{background:#E8892D}
+.o-bd{background:#fff;border-radius:0 0 10px 10px;box-shadow:0 2px 6px rgba(0,0,0,.06);flex-direction:column;align-items:stretch;gap:0;padding:0}
+.o-bd .r{display:flex;align-items:center;padding:0 16px;flex:1;border-top:1px solid #F0F0F0}.o-bd .r:first-child{border-top:0}
+.o-bd .r.c{justify-content:center}
+.o-ct{background:#2F8FDB;color:#fff;border-radius:16px;justify-content:center;font-size:15px;border:3px solid #fff}
+.o-dot{background:#F25C3E;border-radius:50%}
+.o-ln{background:#93C4EA}
+.o-hist{background:#8E5BB5;border-radius:14px 0 0 14px;color:#fff;justify-content:center}.o-hist svg{width:28px;height:28px}
+.o-sim{background:#21A24A;border-radius:50%;color:#fff;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.2)}.o-sim svg{width:30px;height:30px}
+.o-logs{background:#222;color:#fff;border-radius:0 8px 0 0;justify-content:center;font-size:14px}
+/* the old dialog */
+.o-scrim{background:rgba(40,40,40,.55)}
+.o-modal{background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.o-mhd{background:#4F96D6;border-radius:18px 18px 0 0}
+.o-title{color:#fff;font:400 32px Roboto,sans-serif}
+.o-tab{background:#4888C6;color:#fff;border-radius:10px 10px 0 0;justify-content:center;font-size:16px}.o-tab.on{background:#fff;color:#222}
+.o-lab{color:#777;font-size:17px}
+.o-sel{border:1px solid #DADADA;border-radius:10px;padding:0 20px;justify-content:space-between;font-size:17px;color:#333}.o-sel svg{color:#AAA}
+.o-ta{border:1px solid #DADADA;border-radius:10px}
+.o-cnt{color:#666;justify-content:flex-end;font-size:16px}
+.o-foot{background:#E6E6E6;border-radius:0 0 18px 18px}
+.o-cancel{justify-content:center;color:#555;font-size:18px}
+.o-ok{background:#4F96D6;color:#fff;border-radius:6px;justify-content:center;font-size:18px}
+
+/* the redesign (Inter, greys, deep green, indigo for messages) */
+.n{font-family:Inter,sans-serif}
+.pg-n{background-color:#F7F7F8;background-image:radial-gradient(#D9D9DE 1px,transparent 1.2px);background-size:16px 16px;border-radius:16px;box-shadow:0 0 0 1px #E4E4E7}
+.n-bar{background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 0 0 1px #EDEDF0;gap:12px;padding:0 14px;font:600 15px Inter,sans-serif;color:#18181B}
+.n-bar .live{display:flex;align-items:center;gap:6px;background:#F1F1F3;border-radius:12px;padding:4px 10px;font:500 12.5px Inter,sans-serif;color:#3F3F46}.n-bar .live i{width:7px;height:7px;border-radius:50%;background:#17A34A}
+.n-bar svg{color:#3F3F46}
+.n-errs{background:#FDECEC;color:#B42318;border-radius:16px;justify-content:center;font:500 13.5px Inter,sans-serif;gap:6px}.n-errs svg{width:16px;height:16px}
+.n-pub{background:#DCE5DF;color:#11452B;border-radius:16px;justify-content:center;font:500 13.5px Inter,sans-serif}
+.n-ico{justify-content:center;color:#3F3F46;background:transparent}
+.n-lang{background:#fff;border:1px solid #E4E4E7;border-radius:17px;justify-content:center;font:500 13px Inter,sans-serif;color:#18181B;gap:7px}.n-lang svg{width:16px;height:16px}
+.n-start{background:#18181B;color:#fff;border-radius:10px;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:0 12px;font:600 13px Inter,sans-serif}
+.n-start .k{display:flex;gap:6px}.n-start .k span{background:#3F3F46;border-radius:10px;padding:2px 8px;font:500 11px Inter,sans-serif}
+.n-sec{border:1.5px dashed #C7C9F0;border-radius:14px;background:rgba(99,102,241,.03);align-items:flex-start;padding:10px 14px;font:600 13px Inter,sans-serif;color:#52525B}
+.n-hd{border-radius:10px 10px 0 0;color:#fff;justify-content:flex-start;padding:0 14px;gap:10px}
+.n-hd.send{background:#5B5BD6}.n-hd.wait{background:#4B5563}.n-hd.hook{background:#4B5563}
+.n-hd .t{display:flex;flex-direction:column;gap:1px}.n-hd .t small{font:400 11px Inter,sans-serif;opacity:.85}.n-hd .t b{font:600 15px Inter,sans-serif}.n-hd code{font:400 11px ui-monospace,monospace;opacity:.7;margin-left:4px}
+.n-bd{background:#fff;border-radius:0 0 10px 10px;box-shadow:0 0 0 1px #E4E4E7;flex-direction:column;align-items:stretch;gap:0;padding:0}
+.n-bd .r{display:flex;align-items:center;padding:0 14px;flex:1;border-top:1px solid #F1F1F3;font:400 12.5px Inter,sans-serif;color:#3F3F46}.n-bd .r:first-child{border-top:0}
+.n-bd .r.c{justify-content:center}
+.n-ct{background:#18181B;color:#fff;border-radius:10px;justify-content:center;font:600 12px Inter,sans-serif;border:2px solid #fff}
+.n-bad{background:#E5484D;border-radius:50%;color:#fff;justify-content:center;border:2px solid #fff;font:700 12px Inter,sans-serif}.n-bad svg{width:13px;height:13px;stroke-width:2.5}
+.n-ln{background:#3F3F46}
+.n-sel{box-shadow:0 0 0 3px #A5A6F6!important}
+.n-tool{background:#18181B;border-radius:12px;gap:4px;padding:0 6px;color:#E4E4E7}.n-tool svg{width:16px;height:16px}.n-tool .i{width:30px;height:30px;display:grid;place-items:center}
+.n-tool .add{display:flex;align-items:center;gap:6px;background:#11452B;color:#fff;border-radius:9px;padding:6px 10px;font:500 12.5px Inter,sans-serif}.n-tool .add svg{width:14px;height:14px}
+.n-zoom{background:#fff;border-radius:16px;box-shadow:0 0 0 1px #E4E4E7;justify-content:center;font:500 13px Inter,sans-serif;color:#18181B;gap:6px}.n-zoom svg{width:14px;height:14px}
+/* the step panel */
+.n-panel{background:#fff;border-radius:16px;box-shadow:0 0 0 1px #E4E4E7,0 8px 24px rgba(0,0,0,.06)}
+.n-phd{background:#5B5BD6;border-radius:16px 16px 0 0}
+.n-ptitle{color:#fff;font:600 19px Inter,sans-serif}
+.n-kind{color:#fff;font:500 13px Inter,sans-serif;gap:6px}.n-kind svg{width:16px;height:16px}
+.n-pico{justify-content:center;color:#fff;gap:6px;font:500 12.5px Inter,sans-serif}.n-pico svg{width:16px;height:16px}
+.n-code{color:rgba(255,255,255,.7);font:400 12px ui-monospace,monospace}
+.n-ltabs{gap:22px;font:500 13.5px Inter,sans-serif;color:#52525B;border-bottom:1px solid #E4E4E7;align-items:flex-end;padding-bottom:9px}
+.n-ltabs span:first-child{color:#18181B;box-shadow:0 11px 0 -9px #18181B}.n-ltabs i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#F5A623;margin-left:4px;vertical-align:middle}
+.n-trans{background:#EEEEFB;color:#4B4BC4;border-radius:16px;justify-content:center;font:500 12.5px Inter,sans-serif;gap:6px}.n-trans svg{width:14px;height:14px}
+.n-plab{font:600 13px Inter,sans-serif;color:#3F3F46}
+.n-ta{border:1px solid #E4E4E7;border-radius:10px;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:14px;gap:9px}
+.n-ta .at{position:absolute;right:10px;top:10px;color:#A1A1AA}.n-ta .at svg{width:15px;height:15px}
+.n-opt{background:#F4F4F5;border-radius:15px;padding:0 12px;font:500 12.5px Inter,sans-serif;color:#3F3F46;gap:6px}.n-opt svg{width:14px;height:14px}
+.n-psel{border:1px solid #E4E4E7;border-radius:10px;padding:0 14px;justify-content:space-between;font:400 13px Inter,sans-serif;color:#71717A}.n-psel svg{width:16px;height:16px}
+
+/* the collapsed menu (left) and the closed right strip */
+.rail{position:absolute;top:20px;height:660px;width:60px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #E4E4E7;display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:6px;opacity:0;transition:opacity .4s;z-index:6}
+.rail.show{opacity:1}
+#NL{left:16px}#NR{left:1184px}
+.rail .grow{flex:1}
+.slot{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#52525B}
+.slot svg{width:19px;height:19px;stroke-width:1.75}
+.slot.cur{background:#E7ECEA;color:#11452B}
+.slot.ai{color:#5B4B8A}
+.slot.logo{width:32px;height:32px;margin:2px 0 8px;border-radius:9px;background:#11452B}
+.slot.me{width:32px;height:32px;border-radius:50%;background:#E7ECEA}
+
+/* the side nav's mechanics: a piece in transit lifts, a renamed one flashes, a floating button travels as a chip */
+.lift{box-shadow:0 6px 18px rgba(17,69,43,.16),0 0 0 1px #E4E4E7!important;z-index:9!important}
+.hit{animation:hit .6s}
+@keyframes hit{40%{background:#E7ECEA}}
+.chipfly{background:#fff!important;color:#3F3F46!important;border-radius:10px!important;box-shadow:0 6px 18px rgba(17,69,43,.16),0 0 0 1px #E4E4E7!important}
+.chipfly svg{width:19px!important;height:19px!important}
+
+.o-langs .lk{background:#8EC0EA;height:7px;border-radius:2px}
+.bar.dk{background:#3F3F46}
+.n-ltabs .bar{display:inline-block;vertical-align:middle}
+.n-sec small{font:500 12px Inter,sans-serif;color:#A1A1AA;margin-left:8px}
+.n-bar .bar{height:9px}
+
+.pointer{position:absolute;left:620px;top:600px;width:26px;height:26px;z-index:8;opacity:0;pointer-events:none;
+  transition:left .7s cubic-bezier(.65,0,.35,1),top .7s cubic-bezier(.65,0,.35,1),opacity .25s,transform .14s;transform-origin:4px 4px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.pointer.on{opacity:1}.pointer.press{transform:scale(.82)}
+.pointer svg{width:26px;height:26px}
+
+/* embedded in the portfolio (?embed): the grey stage is the whole page */
+html.embed,html.embed body{background:transparent}
+html.embed main{padding:0}
+html.embed .fit{border-radius:0;box-shadow:none}
+
+/* marks */
+.red{background:#FFE1E2!important;border-color:#F5B5B8!important;color:#AB2C30!important;box-shadow:none!important}
+.red .bar{background:#F0A9AC!important}.red svg{color:#AB2C30!important}.red a{color:#AB2C30!important}
+.hide{opacity:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="fit" id="fit"><div id="stage"></div></div>
+</main>
+
+<script>
+{
+const ICONS = {"discord":"<path fill=\"currentColor\" stroke=\"none\" d=\"M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.618-1.25.077.077 0 0 0-.078-.037 19.74 19.74 0 0 0-4.885 1.515.07.07 0 0 0-.032.028C.533 9.046-.319 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.873-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.927 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .079.009c.12.099.246.198.373.292a.077.077 0 0 1-.007.128 12.3 12.3 0 0 1-1.873.891.076.076 0 0 0-.041.107c.36.698.772 1.363 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029ZM8.02 15.331c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.332-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.332-.946 2.418-2.157 2.418Z\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","messages-square":"<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","clock":"<path d=\"M12 6v6l4 2\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","webhook":"<path d=\"M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2\"/><path d=\"m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06\"/><path d=\"m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","smartphone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","at-sign":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8\"/>","book-open":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","languages":"<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>","arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","circle-alert":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","scan":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/>","activity":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","message-square":"<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>","workflow":"<rect width=\"8\" height=\"8\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M7 11v4a2 2 0 0 0 2 2h4\"/><rect width=\"8\" height=\"8\" x=\"13\" y=\"13\" rx=\"2\"/>","library-big":"<rect width=\"8\" height=\"18\" x=\"3\" y=\"3\" rx=\"1\"/><path d=\"M7 3v18\"/><path d=\"M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z\"/>","bot":"<path d=\"M12 8V4H8\"/><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\"/><path d=\"M2 14h2\"/><path d=\"M20 14h2\"/><path d=\"M15 13v2\"/><path d=\"M9 13v2\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","calendar-days":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","ticket":"<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"/><path d=\"M13 5v2\"/><path d=\"M13 17v2\"/><path d=\"M13 11v2\"/>"};
+const EMBED = new URLSearchParams(location.search).has("embed");
+if (EMBED) document.documentElement.classList.add("embed");
+const svg = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ""}</svg>`;
+const bar = (w, c = "") => `<i class="bar ${c}" style="width:${w}px"></i>`;
+const rows = (...r) => r.map(x => `<span class="r${x.c ? " c" : ""}">${x.h}</span>`).join("");
+
+const LINKS = "Default" + [44, 56, 38, 50, 46, 60, 40, 52].map(w => ` | <i class="bar lk" style="width:${w}px"></i>`).join("");
+const nhd = (icon, kind, name) => svg(icon) + `<span class="t"><small>${kind}</small><b>${name}</b></span>`;
+const GROUP = (n) => `Register the caregiver${n ? `<small>${n}</small>` : ""}`;
+
+/* each piece, state by state: 0 the old canvas, 1 today, 2 a click on a step opens its panel,
+   3 the panel closed and a group made, 4 the two steps moved into the group.
+   Each state is [x, y, w, h, class, html], 0 where it isn't, or 1 for the same as the state before; html left out keeps the one before.
+   z: 0 ground, 1 lines and the group, 2 steps, 3 marks, 4 the panel, 5 floating.
+   a: how it meets a wider frame, one letter a state — l stays left, r keeps to the right, s stretches */
+const OLDH1 = [300, 140, 300, 46, "o-hd send", "Send Message"], OLDB1 = [300, 186, 300, 84, "o-bd", rows({ h: bar(160) }, { h: bar(90) })];
+const OLDH2 = [660, 350, 300, 46, "o-hd wait", "Wait for Response"], OLDB2 = [660, 396, 300, 124, "o-bd", rows({ h: bar(140) }, { h: bar(110), c: 1 }, { h: bar(70), c: 1 })];
+const X = 360, G = 760;   // where today's steps sit, and where they sit inside the group
+const H1 = (x, sel) => [x, 190, 230, 54, "n n-hd send" + (sel ? " n-sel" : ""), nhd("messages-square", "Send message", "Welcome")];
+const B1 = (x, sel) => [x, 244, 230, 56, "n n-bd" + (sel ? " n-sel" : ""), rows({ h: bar(160) })];
+const H2 = (x) => [x, 380, 230, 54, "n n-hd wait", nhd("clock", "Wait for response", "Are you registered?")];
+const B2 = (x) => [x, 434, 230, 120, "n n-bd", rows({ h: bar(140) }, { h: bar(36), c: 1 }, { h: bar(28), c: 1 })];
+const PANEL = (g, look, h) => ({ z: 4, a: "rrrrr", s: [0, 0, [...g, look, h], 0, 0] });
+
+const E = {
+  page:   { z: 0, a: "sssss", s: [[0, 0, 1260, 700, "pg-o", ""], [88, 20, 1084, 660, "pg-n"], 1, 1, 1] },
+
+  // the row of language links becomes one button
+  langs:  { z: 2, a: "rllll", s: [[600, 16, 640, 30, "o-langs", LINKS], [100, 636, 126, 32, "n n-lang", svg("globe") + "English" + svg("chevron-down")], 1, 1, 1] },
+
+  // two steps, restyled with a name, then moved into the group
+  h1:     { z: 2, s: [OLDH1, H1(X), H1(X, 1), H1(X), H1(G)] },
+  b1:     { z: 2, s: [OLDB1, B1(X), B1(X, 1), B1(X), B1(G)] },
+  h2:     { z: 2, s: [OLDH2, H2(X), 1, 1, H2(G)] },
+  b2:     { z: 2, s: [OLDB2, B2(X), 1, 1, B2(G)] },
+  k1:     { z: 3, s: [[278, 126, 48, 34, "o-ct", "6"], [X - 14, 178, 34, 24, "n n-ct", "6"], 1, 1, [G - 14, 178, 34, 24, "n n-ct"]] },
+  k2:     { z: 3, s: [[638, 336, 48, 34, "o-ct", "1"], [X - 14, 368, 34, 24, "n n-ct", "1"], 1, 1, [G - 14, 368, 34, 24, "n n-ct"]] },
+  // a red dot on the step becomes a problem marked on the step
+  d2:     { z: 3, s: [[800, 510, 20, 20, "o-dot", ""], [X + 218, 368, 22, 22, "n n-bad", "!"], 1, 1, [G + 218, 368, 22, 22, "n n-bad"]] },
+  c1a:    { z: 1, s: [[446, 270, 4, 104, "o-ln", ""], [X + 114, 300, 3, 80, "n-ln"], 1, 1, [G + 114, 300, 3, 80, "n-ln"]] },
+  c1b:    { z: 1, s: [[446, 370, 214, 4, "o-ln", ""], [X + 114, 380, 3, 0, "n-ln"], 1, 1, [G + 114, 380, 3, 0, "n-ln"]] },
+
+  // the floating buttons go to the top bar
+  hist:   { z: 5, a: "rllll", s: [[1196, 190, 64, 76, "o-hist", svg("history")], [328, 43, 22, 22, "n n-ico"], 1, 1, 1] },
+  sim:    { z: 5, a: "rrrrr", s: [[1176, 610, 70, 70, "o-sim", svg("smartphone")], 0, 0, 0, 0] },
+
+  // new: the top bar
+  barL:   { z: 2, s: [0, [100, 32, 262, 44, "n n-bar", svg("arrow-left") + bar(110, "dk") + '<span class="live"><i></i>Live</span>'], 1, 1, 1] },
+  pub:    { z: 3, a: "rrrrr", s: [0, [1074, 36, 78, 36, "n n-pub", "Publish"], 1, 1, 1] },
+
+  // the clicked step's panel, under the top bar
+  pbg:    PANEL([932, 88, 232, 592], "n-panel", ""),
+  phd:    PANEL([932, 88, 232, 86], "n-phd", ""),
+  pkind:  PANEL([946, 98, 130, 28], "n n-kind", svg("messages-square") + "Text message" + svg("chevron-down")),
+  px:     PANEL([1130, 100, 24, 24], "n n-pico", svg("x")),
+  ptitle: PANEL([946, 132, 170, 30], "n n-ptitle", "Welcome"),
+  pltabs: PANEL([946, 190, 204, 30], "n n-ltabs", `<span>${bar(40, "dk")}</span><span>${bar(34)}</span><span>${bar(38)}</span>`),
+  pta:    PANEL([946, 238, 204, 104], "n n-ta", bar(150) + bar(170) + bar(110)),
+  po1:    PANEL([946, 362, 136, 28], "n n-opt", svg("plus") + bar(84)),
+  po2:    PANEL([946, 398, 116, 28], "n n-opt", svg("plus") + bar(64)),
+  psel:   PANEL([946, 448, 204, 36], "n n-psel", bar(80) + svg("chevron-down")),
+
+  // the group
+  group:  { z: 1, s: [0, 0, 0, [G - 44, 150, 318, 430, "n n-sec", GROUP()], [G - 44, 150, 318, 430, "n n-sec", GROUP("2 steps")]] },
+};
+for (const d of Object.values(E)) d.s = d.s.map((v, i, all) => { while (v === 1) v = all[--i]; return v; });
+const ALL = (s) => new Set(s.split(" "));
+const ORDER = [null,
+  // the old canvas becomes today's, top to bottom
+  ["page", "barL", "hist", "pub", "langs", "h1", "b1", "k1", "c1a", "c1b", "h2", "b2", "k2", "d2"],
+  // the clicked step lights, its panel opens
+  ["h1", "b1", "pbg", "phd", "pkind", "px", "ptitle", "pltabs", "pta", "po1", "po2", "psel"],
+  // the panel closes, a group is made
+  ["h1", "b1", "group"],
+  // both steps move into it together
+  ["h1", "b1", "k1", "c1a", "c1b", "h2", "b2", "k2", "d2", "group"]];
+const TOGETHER = [null, new Set(["c1a", "c1b"]), ALL("h1 b1 pkind px ptitle pltabs pta po1 po2 psel"), ALL("h1 b1"), ALL("h1 b1 k1 c1a c1b h2 b2 k2 d2")];
+const QUIET = new Set([3]);   // the panel closing isn't something the redesign removed: it just goes
+const ARC = new Set([4]);     // moving together, still on the arc
+const NAV_L = [["", "logo"], ["house"], ["message-square"], ["workflow", "cur"], ["library-big"], ["bot"], ["users"], ["grow"], ["", "me"]];
+const NAV_R = [["sparkles", "ai"], ["calendar-days"], ["activity"], ["grow"], ["book-open"]];
+
+const st = document.getElementById("stage"), fit = document.getElementById("fit");
+
+/* the frame: the page keeps its height and takes the frame's width (within limits); past the limits it scales */
+const W0 = 1260, H = 700, WMIN = 1260, WMAX = 1720;
+let W = W0, dW = 0, started = false, again = 0;
+const scale = () => {
+  const m = fit.parentElement, cs = getComputedStyle(m);
+  const aw = m.clientWidth - parseFloat(cs.paddingLeft) * 2, ah = m.clientHeight - parseFloat(cs.paddingTop) * 2;
+  const w = Math.round(Math.min(WMAX, Math.max(WMIN, aw / ah * H)));
+  const s = Math.min(aw / w, ah / H, 2);
+  st.style.width = w + "px"; st.style.transform = `scale(${s})`; fit.style.width = w * s + "px"; fit.style.height = H * s + "px";
+  if (w !== W) { W = w; dW = W - W0; if (started) { clearTimeout(again); again = setTimeout(play, 250); } }
+};
+const geo = (id, k) => {
+  const s = E[id].s[k], a = (E[id].a || "")[k] || "l";
+  return a === "r" ? [s[0] + dW, s[1], s[2], s[3]] : a === "s" ? [s[0], s[1], s[2] + dW, s[3]] : a === "c" ? [s[0] + dW / 2, s[1], s[2], s[3]] : [s[0], s[1], s[2], s[3]];
+};
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const K = reduce ? 0.01 : 1;
+/* one clock for every wait, so a pause holds the whole piece */
+let pausedAt = null, lost = 0, held = [];
+const now = () => (pausedAt ?? performance.now()) - lost;
+const wait = (ms) => { const end = now() + ms * K; return new Promise(r => { const f = () => now() >= end ? r() : requestAnimationFrame(f); f(); }); };
+const tell = () => { if (EMBED) parent.postMessage({ glificAnim: "state", playing: pausedAt === null }, "*"); };
+function pause() {
+  if (pausedAt !== null) return;
+  pausedAt = performance.now();
+  held = document.getAnimations().filter(a => a.playState === "running"); held.forEach(a => a.pause());
+  tell();
+}
+function resume() {
+  if (pausedAt === null) return;
+  lost += performance.now() - pausedAt; pausedAt = null;
+  held.forEach(a => a.play()); held = [];
+  tell();
+}
+addEventListener("message", (e) => { if (e.data?.glificAnim === "pause") pause(); else if (e.data?.glificAnim === "play") resume(); });
+const place = (e, [x, y, w, h]) => Object.assign(e.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+const el = {}, html = {};
+const htmlAt = (id, k) => { for (let i = k; i >= 0; i--) { const s = E[id].s[i]; if (s && s[5] !== undefined) return s[5]; } return ""; };
+const text = (h) => { const t = document.createElement("div"); t.innerHTML = h; return t.textContent.trim(); };
+
+/* the side nav's mechanics: a going piece closes up, a new one opens, a renamed one slides its label up and flashes,
+   a piece that travels lifts and goes on a small arc */
+const pulse = (e) => { e.classList.remove("hit"); void e.offsetWidth; e.classList.add("hit"); };
+function shut(e) {
+  const h = e.offsetHeight;
+  e.animate([{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 380 * K, easing: "ease-in-out", fill: "forwards" });
+}
+function open(e, h) {
+  e.animate([{ height: "0px", opacity: 0 }, { height: h + "px", opacity: 1 }], { duration: 380 * K, easing: "ease-in-out" });
+}
+const SOLID = /(n-lang|n-opt|n-psel|n-kind|chipfly|n-ct|n-bad)\b/;
+function travel(e, from, to, look) {
+  const d = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  if (d < 120) return;
+  if (to[2] <= 440 && to[3] <= 90 && SOLID.test(look)) { e.classList.add("lift"); wait(700).then(() => e.classList.remove("lift")); }
+  e.animate([{ translate: "0 0" }, { translate: `0 ${-Math.min(28, d * .06)}px`, offset: .5 }, { translate: "0 0" }], { duration: 700 * K, easing: "ease-in-out" });
+}
+async function relabel(e, id, h) {
+  const changed = text(h) !== text(html[id]);
+  html[id] = h;
+  const out = e.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-12px)", opacity: 0 }], { duration: 260 * K, easing: "ease-in", fill: "forwards" });
+  await wait(260);
+  e.innerHTML = h; out.cancel();
+  e.animate([{ transform: "translateY(12px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260 * K, easing: "ease-out" });
+  if (changed && !/n-hd|n-phd|n-ptitle|n-kind|n-ct|n-bad/.test(e.className)) pulse(e);
+}
+
+function build() {
+  st.innerHTML = "";
+  for (const [id, d] of Object.entries(E)) {
+    const k = d.s.findIndex(Boolean), s = d.s[k];
+    const e = document.createElement("div");
+    e.className = "e " + s[4] + (k > 0 ? " hide" : "");
+    e.innerHTML = html[id] = htmlAt(id, k);
+    e.style.transition = "none"; e.style.zIndex = d.z;
+    place(e, geo(id, k)); st.appendChild(e); el[id] = e;
+  }
+  for (const [k, list] of [["NL", NAV_L], ["NR", NAV_R]]) {
+    const r = document.createElement("div"); r.className = "rail"; r.id = k; r.style.transition = "none";
+    r.innerHTML = list.map(([n, c = ""]) => n === "grow" ? '<i class="grow"></i>' : `<span class="slot ${c}">${n ? svg(n) : ""}</span>`).join("");
+    st.appendChild(r); el[k] = r;
+  }
+  el.NR.style.left = 1184 + dW + "px";
+  const c = document.createElement("div"); c.className = "pointer"; c.innerHTML = POINTER; st.appendChild(c); el.pointer = c;
+  void st.offsetWidth;
+  for (const e of Object.values(el)) e.style.transition = "";
+}
+
+function settle(id, k, together) {
+  const s = E[id].s[k], e = el[id], before = E[id].s[k - 1], h = htmlAt(id, k), g = geo(id, k);
+  if (!before) {   // new here: placed, then it opens (a dimming layer only fades)
+    e.style.transition = "none"; place(e, g); e.innerHTML = html[id] = h; e.className = "e " + s[4] + (E[id].fade ? " hide" : ""); void e.offsetWidth; e.style.transition = "";
+    if (E[id].fade) e.classList.remove("hide"); else open(e, g[3]);
+    return;
+  }
+  if (!together || ARC.has(k)) travel(e, geo(id, k - 1), g, s[4]);
+  place(e, g); e.className = "e " + s[4];
+  if (h !== html[id]) relabel(e, id, h);
+}
+
+async function to(k, live) {
+  const going = Object.keys(E).filter(id => E[id].s[k - 1] && !E[id].s[k]);
+  const loud = QUIET.has(k) ? [] : going.filter(id => !E[id].quiet);
+  // what goes turns red, all of it, then it closes up, top to bottom
+  if (going.length) {
+    loud.sort((a, b) => E[a].s[k - 1][1] - E[b].s[k - 1][1]);
+    for (const id of loud) { el[id].classList.add("red"); await wait(25); }
+    if (loud.length) { await wait(450); if (!live()) return; }
+    for (const id of loud) { shut(el[id]); await wait(25); }
+    for (const id of going.filter(id => !loud.includes(id))) el[id].classList.add("hide");
+    await wait(loud.length ? 380 : 300); if (!live()) return;
+  }
+  let together = false;
+  for (const id of ORDER[k]) {
+    const one = TOGETHER[k].has(id);
+    if (k === 4 && id === "group") { await wait(500); if (!live()) return; }   // the count changes once they're in
+    settle(id, k, one);
+    if (k === 1 && id === "page") { el.NL.classList.add("show"); el.NR.classList.add("show"); }
+    if (one) { if (!together) { together = true; await wait(120); } continue; }
+    await wait(id === "page" ? 300 : k === 1 ? 60 : 90); if (!live()) return;
+  }
+}
+
+/* the pointer comes in from below, presses the first step and leaves once its panel is open */
+const POINTER = '<svg viewBox="0 0 24 24"><path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z" fill="#18181B" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+async function click(live) {
+  const p = el.pointer;
+  p.style.left = 620 + "px"; p.style.top = 600 + "px"; p.classList.add("on");
+  await wait(250); if (!live()) return;
+  p.style.left = X + 140 + "px"; p.style.top = 232 + "px";
+  await wait(700); if (!live()) return;
+  p.classList.add("press"); await wait(140); p.classList.remove("press");
+}
+
+let run = 0;
+async function play() {
+  const me = ++run, live = () => me === run;
+  build(); await wait(900); if (!live()) return;
+  await to(1, live); if (!live()) return;      // today's editor
+  await wait(500); if (!live()) return;
+  await click(live); if (!live()) return;      // a click on the step
+  await to(2, live); if (!live()) return;      // opens its panel
+  el.pointer.classList.remove("on");
+  await wait(1400); if (!live()) return;
+  await to(3, live); if (!live()) return;      // a group, held a moment empty
+  await wait(1300); if (!live()) return;
+  await to(4, live); if (!live()) return;      // the two steps move in
+  // embedded, it loops like a video: the last move settles, holds, then it starts again
+  if (EMBED) { await wait(2400); if (live()) play(); }
+}
+
+fit.addEventListener("click", () => { resume(); play(); });   // a click on the container plays it again
+scale(); started = true; play();
+new ResizeObserver(scale).observe(fit.parentElement);
+}
+</script>
+</body>
+</html>

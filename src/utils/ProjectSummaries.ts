@@ -68,6 +68,26 @@ export const NO_CASE_STUDY_IDS = new Set(["10", "11", "12"]);
 export const FEATURED_PROJECT_COUNT = 3;
 
 const projectsById: Record<string, ProjectSummary> = {
+  "13": {
+    id: "13",
+    company: "Glific",
+    newdesc: "NGOs run their WhatsApp programmes on Glific, and its navigation had grown into one long sidebar.",
+    description: "Redesigning Glific, the WhatsApp platform NGOs use to run programmes with the people they serve.",
+    title: "Glific 2.0 : Redesigning the WhatsApp platform NGOs run their programmes on",
+    img: "",
+    year: "Glific / 2026",
+    tags: ["Product Design", "Information Architecture"],
+    type: "client",
+    details: "Research with the people who build on Glific, eight principles, and four key pages redesigned through ten review rounds.",
+    accentColor: "#11452B",
+    bgColor: "#eef4f0ff",
+    meta: {
+      duration: "Sep – Dec 2026",
+      role: "Product designer, end to end",
+      scope: "Navigation, Chats, Home, Flows",
+      impact: "",
+    },
+  },
   "10": {
     id: "10",
     company: "AI experiments",
@@ -349,3 +369,14 @@ export const projectSummaries: ProjectSummary[] = PROJECT_DISPLAY_ORDER.map((id)
 
 /** Featured / main projects — first N entries from PROJECT_DISPLAY_ORDER. */
 export const mainProjectSummaries = projectSummaries.slice(0, FEATURED_PROJECT_COUNT);
+
+/**
+ * Projects kept out of the list (and out of "next project"), but still open
+ * by their own link, /project/<id>. Glific 2.0 is unlisted while its case
+ * study is being written.
+ */
+export const UNLISTED_PROJECT_IDS: string[] = ["13"];
+
+export const unlistedProjectSummaries: ProjectSummary[] = UNLISTED_PROJECT_IDS
+  .map((id) => projectsById[id])
+  .filter((project): project is ProjectSummary => Boolean(project));
