@@ -1,0 +1,70 @@
+/* ============================================================================
+   HOME PAGE — BANDS
+   The same approach as the case study page: the page is broken up by a change
+   of ground, not by spacing alone. The experiments and resources share a dark
+   band slanted at both ends; the hero and everything else stay on the light
+   page.
+
+   The dark ground is the home page's own primary colour — the hero's green,
+   taken deep (the light wash behind the hero is the same hue at 13%).
+   ========================================================================== */
+
+.home-main-content {
+  --home-ink: #133d2c;
+  // How far a slanted edge climbs. The same value as the case study's.
+  --slant: clamp(28px, 4vw, 64px);
+}
+
+.home-band {
+  position: relative;
+  // Full bleed from wherever the band sits; the padding brings the content
+  // back to its column.
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+  background: var(--home-ink);
+  color: var(--primary-text);
+  clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%);
+  padding-top: calc(var(--slant) + 3em);
+  padding-bottom: calc(var(--slant) + 3em);
+
+  /* The site's colours, re-set for a dark ground. Every component inside
+     reads these, so the hero, the experiments and the resource deck all turn
+     light-on-dark without being touched. */
+  --bg-color: var(--home-ink);
+  --bg-color-high: rgba(255, 255, 255, 0.05);
+  --card-bg: rgba(255, 255, 255, 0.06);
+  --card-bg-hover: rgba(255, 255, 255, 0.1);
+  --border-color: rgba(255, 255, 255, 0.14);
+  --project-card-border: rgba(255, 255, 255, 0.14);
+  --primary-text: #f4f6f3;
+  --secondary-text: rgba(244, 246, 243, 0.74);
+  --tertiary-text: rgba(244, 246, 243, 0.55);
+  --tag-bg: rgba(255, 255, 255, 0.08);
+  --tag-border: rgba(255, 255, 255, 0.14);
+  --logo-filter: invert(1);
+  --canvas-dot: rgba(255, 255, 255, 0.14);
+}
+
+/* "Beyond my projects": the heading on the left, six months of GitHub on the
+   right, so the band opens on what was taught and what was built. */
+.home-beyond-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  align-items: end;
+  gap: 2em 4em;
+  max-width: var(--max-width-container, 960px);
+  margin: 3.5rem auto 2rem;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 1em;
+  }
+
+  .story-chapter {
+    margin: 0;
+    padding: 0;
+  }
+}

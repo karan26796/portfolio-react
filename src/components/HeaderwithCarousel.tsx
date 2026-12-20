@@ -1,42 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
 import { XLogo, FigmaLogo, Sparkle, CaretDown } from "@phosphor-icons/react";
 import "../styles/hero.scss";
 import "../styles/HeaderWithCarousel.scss";
 import ScrollReveal from "./ScrollReveal";
 import ResumePopup from "../pages/ResumePopup";
-import grabLogo from "../utils/logos/grab.png";
-import obviousLogo from "../utils/logos/obvious.webp";
 import figmaLogo from "../utils/logos/figma.webp";
-import interconnect from "../utils/logos/interconnect.webp";
-import nidLogo from "../utils/logos/nid.webp";
 
 const SCRAMBLE_CHARS = "abcdefghijklmnopqrstuvwxyz";
-
-/**
- * A piece of the intro sentence that only exists once it is expanded.
- *
- * Mounted rather than hidden: this is inline copy in the middle of a
- * paragraph, and there is no way to give an inline run zero width without
- * taking it out of the flow entirely — so it arrives when it is wanted and
- * blurs into place. `step` staggers the pieces left to right, so the sentence
- * fills itself in along its own reading order instead of all at once.
- */
-const IntroDetail: React.FC<{
-  open: boolean;
-  step: number;
-  children: React.ReactNode;
-}> = ({ open, step, children }) => {
-  if (!open) return null;
-  return (
-    <span
-      className="intro-detail-part"
-      style={{ animationDelay: `${step * 90}ms` }}
-    >
-      {children}
-    </span>
-  );
-};
 
 interface ScrambleChar {
   char: string;
@@ -114,14 +84,75 @@ const ScrambleText: React.FC<{ text: string; chars: ScrambleChar[] }> = ({ text,
   </span>
 );
 
+/** The four ways of working, shown one at a time under the name. */
+const CLAIMS = [
+  "I hear what users don't say.",
+  "I take products from 0 → 1, then scale them.",
+  "I keep design moving with a small team.",
+  "I build the team, not just the product.",
+];
+
+/** How long each claim stays before the next one comes in. */
+const CLAIM_INTERVAL = 3200;
+
+/**
+ * The claims, taking turns in the place of the role line.
+ *
+ * All four are rendered in the same grid cell, with only the current one
+ * visible, so the line is always as tall as the longest claim and the page
+ * below never jumps as they change. The one leaving drifts up and blurs out
+ * as the next rises into place.
+ *
+ * Stops on the current claim while the pointer is over it, so it can be read,
+ * and doesn't move at all for someone who has asked for reduced motion: they
+ * get the first claim, still.
+ */
+const RotatingClaims: React.FC = () => {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(
+      () => setIndex((i) => (i + 1) % CLAIMS.length),
+      CLAIM_INTERVAL
+    );
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  return (
+    <p
+      className="hero-role hero-claims"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      {/* Only the current claim is read; the rotation isn't announced. */}
+      {CLAIMS.map((claim, i) => (
+        <span
+          key={claim}
+          aria-hidden={i !== index}
+          className={[
+            "hero-claims__item",
+            i === index ? "is-current" : "",
+            i === (index - 1 + CLAIMS.length) % CLAIMS.length ? "is-leaving" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          {claim}
+        </span>
+      ))}
+    </p>
+  );
+};
+
 const HeaderWithCarousel: React.FC = () => {
   // Only the name scrambles now. The role and companies below it read as
   // credentials rather than as a greeting, and settling them letter by letter
   // made a short, plain block feel busier than the reference it follows.
   const nameChars = useScrambleReveal("Karan Kapoor", { delay: 0 });
   const [isResumeOpen, setIsResumeOpen] = useState<boolean>(false);
-  /** Whether the detailed intro behind "Read more" is showing. */
-  const [isIntroOpen, setIsIntroOpen] = useState<boolean>(false);
 
   const closeResume = (): void => {
     setIsResumeOpen(false);
@@ -141,125 +172,7 @@ const HeaderWithCarousel: React.FC = () => {
           </ScrollReveal>
 
           <ScrollReveal delay={60}>
-            <p className="hero-role">AI native Designer &amp; Figma Trainer</p>
-          </ScrollReveal>
-
-          {/* One sentence, which grows rather than being replaced.
-              
-              The collapsed and expanded states are the same statement: opening
-              it doesn't swap in different copy, it slots the company names into
-              the clauses they belong to and adds a closing line. Each inserted
-              piece blurs in where it lands, so the sentence reads as filling
-              itself out rather than as a second paragraph appearing. */}
-          <ScrollReveal delay={200}>
-            <p className="intro-summary">
-              Currently designing for growth and adoption at{" "}
-              <span className="inline-badge">
-                <img src="/project-imgs/kekalogo.webp" alt="Keka HR" className="badge-icon" />
-                <span>Keka HR</span>
-              </span>
-              <IntroDetail open={isIntroOpen} step={0}>
-                , previously at{" "}
-                <span className="inline-badge has-hover-card">
-                  <img src="/project-imgs/Looppanel-logo.webp" alt="Looppanel" className="badge-icon" />
-                  <span>Looppanel</span>
-                  <a
-                    href="https://looppanel.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="badge-hover-card"
-                  >
-                    <span className="hover-card-media">
-                      <img src="/project-imgs/loop-research/thumb.webp" alt="Looppanel" />
-                    </span>
-                    <span className="hover-card-body">
-                      <span className="hover-card-header">
-                        <img src="/project-imgs/Looppanel-logo.webp" alt="" className="hover-card-icon" />
-                        <span className="hover-card-titles">
-                          <span className="hover-card-title">Looppanel</span>
-                          <span className="hover-card-subtitle">looppanel.com</span>
-                        </span>
-                      </span>
-                      <span className="hover-card-desc">AI-powered qualitative user research platform</span>
-                    </span>
-                  </a>
-                </span>
-                {" "}and{" "}
-                <span className="inline-badge">
-                  <img src={grabLogo} alt="Grab" className="badge-icon" />
-                  <span>Grab</span>
-                </span>
-                , through{" "}
-                <span className="inline-badge">
-                  <img src={obviousLogo} alt="Obvious" className="badge-icon" />
-                  <span>Obvious</span>
-                </span>
-              </IntroDetail>
-              . Experienced across research, prototyping, code, and building
-              products that fit into people&rsquo;s lives.
-              <IntroDetail open={isIntroOpen} step={1}>
-                {" "}Studied design at{" "}
-                <span className="inline-badge">
-                  <img src={nidLogo} alt="NID" className="badge-icon" />
-                  <span>NID</span>
-                </span>{" "}
-                and led{" "}
-                <span className="inline-badge has-hover-card">
-                  <img src="/project-imgs/figma-logo.webp" alt="Figma" className="badge-icon" />
-                  <span>Friends of Figma, Delhi</span>
-                  <Link to="/figma-training" className="badge-hover-card">
-                    <span className="hover-card-media">
-                      <img src="/figma-training/training9.webp" alt="Friends of Figma, Delhi" />
-                    </span>
-                    <span className="hover-card-body">
-                      <span className="hover-card-header">
-                        <img src="/project-imgs/figma-logo.webp" alt="" className="hover-card-icon" />
-                        <span className="hover-card-titles">
-                          <span className="hover-card-title">Friends of Figma, Delhi</span>
-                          <span className="hover-card-subtitle">Figma Training Gallery</span>
-                        </span>
-                      </span>
-                      <span className="hover-card-desc">Organized 20+ workshops &amp; events for 5,000+ designers</span>
-                    </span>
-                  </Link>
-                </span>{" "}
-                for five years. Now building{" "}
-                <span className="inline-badge has-hover-card">
-                  <img src={interconnect} alt="Interconnect" className="badge-icon" />
-                  <span>Interconnect</span>
-                  <a
-                    href="https://getinterconnect.vercel.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="badge-hover-card"
-                  >
-                    <span className="hover-card-media">
-                      <img src="/project-imgs/interconnect/interconnect-thumb.webp" alt="Interconnect" />
-                    </span>
-                    <span className="hover-card-body">
-                      <span className="hover-card-header">
-                        <img src={interconnect} alt="" className="hover-card-icon" />
-                        <span className="hover-card-titles">
-                          <span className="hover-card-title">Interconnect</span>
-                          <span className="hover-card-subtitle">getinterconnect.vercel.app</span>
-                        </span>
-                      </span>
-                      <span className="hover-card-desc">App to connect professionals in gated communities</span>
-                    </span>
-                  </a>
-                </span>
-              </IntroDetail>
-              {/* Inline, so it reads as the end of the sentence rather than as
-                  a control parked underneath it. */}
-              <button
-                type="button"
-                className="intro-toggle"
-                aria-expanded={isIntroOpen}
-                onClick={() => setIsIntroOpen((open) => !open)}
-              >
-                {isIntroOpen ? "Read less" : "Read more"}
-              </button>
-            </p>
+            <RotatingClaims />
           </ScrollReveal>
 
           {/* <ScrollReveal delay={260}>

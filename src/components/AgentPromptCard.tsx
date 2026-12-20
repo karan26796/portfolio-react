@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { Sparkle, ArrowBendUpRight, CaretDown } from "@phosphor-icons/react";
+import { Sparkle, ArrowBendUpRight, ArrowUp, CaretDown } from "@phosphor-icons/react";
 import "../styles/AgentPromptCard.scss";
 
 /**
@@ -19,6 +19,11 @@ export interface AgentPromptCardProps {
   prompt?: string;
   /** How many entries to show. Defaults to all of them. */
   points?: number;
+  /** Whether to show the questions and answers, or only the pills. Defaults to true. */
+  showFaqs?: boolean;
+  /** Placeholder for a box to type any question into, shown above the pills.
+      Leave out for no box. */
+  askInput?: string;
 }
 
 /**
@@ -68,7 +73,10 @@ const AgentPromptCard: React.FC<AgentPromptCardProps> = ({
   title = "FAQ",
   prompt = "You might ask",
   points = faqs.length,
+  showFaqs = true,
+  askInput,
 }) => {
+  const [draft, setDraft] = useState("");
   const sectionRef = useRef<HTMLElement>(null);
   /**
    * Which answer is showing. One at a time: the questions are short and the
@@ -118,10 +126,14 @@ const AgentPromptCard: React.FC<AgentPromptCardProps> = ({
   }, []);
 
   const entries = faqs.slice(0, points);
-  if (entries.length === 0) return null;
+  if (entries.length === 0 && showFaqs) return null;
 
   return (
-    <section className="agent-summary" ref={sectionRef} aria-label="Ask Agent Vinod">
+    <section
+      className={`agent-summary${askInput ? " agent-summary--input" : ""}`}
+      ref={sectionRef}
+      aria-label="Ask Agent Vinod"
+    >
       <h3 className="agent-summary__title">
         <Sparkle
           className="agent-summary__mark"
@@ -140,6 +152,7 @@ const AgentPromptCard: React.FC<AgentPromptCardProps> = ({
           Answers may carry markup — they were authored for an accordion that
           rendered HTML, and several use lists and <strong>. See the <faq>
           block at the end of public/projects/Project8.md. */}
+      {showFaqs && (
       <div className="agent-summary__faqs">
         {entries.map((faq, index) => {
           const isOpen = openIndex === index;
@@ -213,6 +226,7 @@ const AgentPromptCard: React.FC<AgentPromptCardProps> = ({
           );
         })}
       </div>
+      )}
 
       {/* One wrapping row rather than a scrolling rail: every question is worth
           the same, and half of them parked off the right edge meant the ones
@@ -220,9 +234,33 @@ const AgentPromptCard: React.FC<AgentPromptCardProps> = ({
           it reads as a sentence running into the pills — which is also why the
           whole row goes when there are no questions, rather than leaving
           "You might ask" hanging on its own. */}
+      {/* Any question, typed. Sent empty it still opens the agent, so the
+          button never does nothing. */}
+      {askInput && (
+        <form
+          className="agent-summary__input"
+          onSubmit={(e) => {
+            e.preventDefault();
+            askAgent(draft.trim() || undefined);
+            setDraft("");
+          }}
+        >
+          <input
+            type="text"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder={askInput}
+            aria-label="Ask Agent Vinod a question"
+          />
+          <button type="submit" aria-label="Ask Agent Vinod">
+            <ArrowUp size="1em" weight="bold" aria-hidden="true" />
+          </button>
+        </form>
+      )}
+
       {questions.length > 0 && (
       <div className="agent-summary__ask">
-        <span className="agent-summary__lead">{prompt}</span>
+        {prompt && <span className="agent-summary__lead">{prompt}</span>}
         {questions.map((item) => {
           const label = typeof item === "string" ? item : item.label;
           const ask = typeof item === "string" ? item : item.ask;

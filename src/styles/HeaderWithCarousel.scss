@@ -10,10 +10,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 60vh;
+  // Sized by its content and padding rather than a share of the screen: at
+  // 60vh the name sat in the middle of a mostly empty block, and the work
+  // started below the fold.
 
   @media (max-width: 767px) {
-    min-height: auto;
     height: auto;
   }
 
@@ -29,13 +30,12 @@
     flex-direction: column;
     width: 100%;
     // border-bottom: 1px solid var(--border-color);
-    padding: 4em 0;
+    padding: 4.5em 0 2em;
     gap: 1.25em;
 
     @media screen and (max-width: 800px) {
-      padding: 5em 1em;
+      padding: 4em 1em 1.5em;
       gap: 1em;
-      height: 65vh;
     }
   }
 

@@ -3,7 +3,7 @@
 ### 🧩 The problem
 #### NGOs run WhatsApp programmes for health workers, caregivers and teachers on Glific. A broken flow looked exactly like a working one.
 
-Glific had grown one feature at a time, and its sidebar grouped things by what the system stores, not by what someone is trying to do. </br></br>
+Glific had grown one feature at a time, and its sidebar grouped things by what the system stores, not by what someone is trying to do.
 
 - **Building a flow meant leaving Flows** — Interactive messages lived in Quick tools, AI assistants in the AI toolkit, variables in Manage.
 - **"Flows" held four things that aren't flows** — Google Sheets, webhook logs, support tickets and certificates.
@@ -13,25 +13,32 @@ I worked on the redesign end to end, from research to hand-off, with Glific's pr
 
 </section>
 
-<div><html-animation src="/project-imgs/glific-redesign/phase-1-ia.html" caption="Before → after: the old sidebar becomes a left panel for where you work and a closed right strip for help, schedule and logs"></html-animation></div>
-
 <section>
 
 ### 🔍 Listening to the people who build on it
 #### I interviewed four people who build programmes on Glific, chosen so their experience ran from six months to four years.
 
-One had run 6 flows for about 470 people. Another had run 500–600 flows across state programmes for four years. That spread mattered: newer builders struggled with the vocabulary and the layout, while long-time builders struggled with organising and scale. </br></br>
+Newer builders struggled with the vocabulary and the layout. Long-time builders struggled with organising and scale.
 
 #### What all four told me
-- **Nothing tells you a flow is wrong** — All four found breakage by reading chats. One spent a month and a half tracing a single loop.
-- **Flows have no structure** — Nobody found tags useful, and two of four asked for folders without being prompted.
-- **Building means leaving the flow** — All four left the flow to make an interactive message, then came back.
-- **"Did it work?" is answered somewhere else** — All four used BigQuery or a dashboard outside Glific.
-- **Help goes around the product** — None of the four used Ask Glific as intended. They went to Discord or ChatGPT.
+
+<div class="cs-stats">
+<div class="cs-stat"><span class="cs-stat__num">4/4</span><span class="cs-stat__label">found breakage by reading chats. Nothing in Glific told them.</span></div>
+<div class="cs-stat"><span class="cs-stat__num">6 wks</span><span class="cs-stat__label">one builder spent tracing a single loop</span></div>
+<div class="cs-stat"><span class="cs-stat__num">2/4</span><span class="cs-stat__label">asked for folders without being prompted. Nobody found tags useful.</span></div>
+<div class="cs-stat"><span class="cs-stat__num">4/4</span><span class="cs-stat__label">left the flow to make an interactive message, then came back</span></div>
+<div class="cs-stat"><span class="cs-stat__num">4/4</span><span class="cs-stat__label">checked whether it worked in BigQuery or a dashboard outside Glific</span></div>
+<div class="cs-stat"><span class="cs-stat__num">0/4</span><span class="cs-stat__label">used Ask Glific as intended. They went to Discord or ChatGPT.</span></div>
+</div>
+
+<div class="cs-quotes cs-quotes--two">
+<figure class="cs-quote"><p class="cs-quote__text">Because I built it, it's not very complicated for me… now I realize that it is slightly complicated.</p><figcaption class="cs-quote__by">On handing her flows to a colleague · 6 months on Glific</figcaption></figure>
+<figure class="cs-quote"><p class="cs-quote__text">I was not sent any notification… I was manually keeping track of everything on all the chats and making sure that everything is going okay.</p><figcaption class="cs-quote__by">On finding what broke · 6 months on Glific</figcaption></figure>
+<figure class="cs-quote"><p class="cs-quote__text">Currently we have 500 and 600 flows and it's very difficult to manage all these things.</p><figcaption class="cs-quote__by">On organising flows · 4 years on Glific</figcaption></figure>
+<figure class="cs-quote"><p class="cs-quote__text">I take help of my data analyst, and then he goes to our cloud account, runs a BigQuery.</p><figcaption class="cs-quote__by">On checking results · 8 months on Glific</figcaption></figure>
+</div>
 
 </section>
-
-> "Because I built it, it's not very complicated for me... now I realize that it is slightly complicated." --- A programme lead, in the middle of handing her flows to a colleague
 
 <section>
 
@@ -57,23 +64,23 @@ One had run 6 flows for about 470 people. Another had run 500–600 flows across
 ### 🧭 Navigation
 #### Group things by what someone is trying to do.
 
-The first rail had five items. The names took the longest: Programmes became Projects, then Spaces, then Projects again, because "programme" didn't fit a folder called "Registration". </br></br>
+The names took longest: Programmes became Projects, then Spaces, then Projects again, because "programme" didn't fit a folder called "Registration".
 
 #### 🔴 What didn't work
 - **A top bar** — Tried and reversed the same day.
 - **AI assistants in the left menu** — They moved in and out of it four times in three days before the team settled where they belong.
 - **Names that described the system** — "Ask Glific" became Glific AI, a different word from the AI bots NGOs build for their own users.
 
-The final design keeps a left panel for where you work, and a closed strip on the right for Glific AI, the schedule, logs and help. Glific AI reads whichever page is open.
-
 </section>
+
+<div><html-animation src="/project-imgs/glific-redesign/phase-1-ia.html" caption="Before → after: the old sidebar becomes a left panel for where you work and a closed right strip for help, schedule and logs"></html-animation></div>
 
 <section>
 
 ### 💬 Chats
 #### Chats were the only place people found breakage, so the list leads with what's broken.
 
-Five filter controls became three, and chats are grouped under the problem they share, most urgent first. </br></br>
+Five filter controls became three, and chats are grouped under the problem they share, most urgent first.
 
 #### 🔴 What didn't work
 - **Segmented status tabs** — Back to pills the same day.
@@ -89,7 +96,7 @@ Five filter controls became three, and chats are grouped under the problem they 
 ### 🏠 Home
 #### Glific had no Home page. The new one changed more than any other page, because it had to answer a different question for every stage of an organisation.
 
-It started by leading with programmes. Then it became a first run inside one Glific AI conversation, then a checklist, then three views by stage. </br></br>
+It started by leading with programmes. Then it became a first run inside one Glific AI conversation, then a checklist, then three views by stage.
 
 #### 🔴 What didn't work
 - **A "Complete setup" card** — Removed, because the steps in it weren't mandatory.
@@ -116,15 +123,13 @@ The first redesign stacked foldable Pinned, Projects and Flows sections on one p
 ### 🧱 The flow editor
 #### Building a step meant a dialog of tabs over the canvas, and anything else you needed lived somewhere else.
 
-A step opened in a Send Message dialog with Home, HSM Templates and Attachments tabs. Every language the account had ever enabled sat in a row of links across the canvas, and a broken step showed only as a small red dot. </br></br>
-
 #### 🔴 What didn't work
 - **Picking from all 25 kinds of step** — A grouped list of every kind was too much to read. Now one step is one kind, and a send step chooses text, template or media first.
 - **Hiding settings under "More settings"** — Reversed in review, so most of a flow reads at a glance and the rest is one click away.
 - **Three ways to add a step** — Tried side by side for a day, then removed after review, leaving "Add next step" on the step itself.
 - **A link for every language** — At 8–10 languages the row ate the canvas, so it became one button.
 
-The dialog became a panel beside the canvas, for the selected step only, with its languages as tabs. Problems show on the step itself and add up to a count beside Publish. Steps that belong together sit in a named group.
+Now a step opens in a panel beside the canvas, problems show on the step itself, and steps that belong together sit in a named group.
 
 </section>
 
@@ -135,11 +140,13 @@ The dialog became a panel beside the canvas, for the selected step only, with it
 ### 🔁 Tested and iterated
 #### Every review came back as numbered changes, and every change was built, parked or argued against in writing.
 
-- **Ten review rounds with Glific** — 275 numbered action items between October and December.
-- **A demo to Glific** — Then the flow builder went out for a field audit.
-- **A hand-off audit** — 25 top fixes and 7 open decisions, before handing over.
-- **Testing with NGO users** — While I was away (13–27 Nov), the Glific team tested the prototype with their team and with NGO users. It came back as a list of small changes, and the core journeys held.
-- **A final design review in December** — 67 of 68 points settled across Home, Projects and the Glific AI journeys.
+<div class="cs-stats">
+<div class="cs-stat"><span class="cs-stat__num">10</span><span class="cs-stat__label">review rounds with Glific</span></div>
+<div class="cs-stat"><span class="cs-stat__num">275</span><span class="cs-stat__label">numbered action items, October to December</span></div>
+<div class="cs-stat"><span class="cs-stat__num">67/68</span><span class="cs-stat__label">points settled in the final review in December</span></div>
+</div>
+
+After a demo, the flow builder went out for a field audit. While I was away (13–27 Nov), the Glific team tested the prototype with NGO users: it came back as small changes, and the core journeys held. A hand-off audit closed with 25 top fixes and 7 open decisions.
 
 </section>
 

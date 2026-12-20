@@ -20,7 +20,10 @@
   // Bounded, but the scrolling belongs to the list inside so the fade can be
   // applied to the thing that actually clips.
   max-height: calc(100vh - 9rem);
-  z-index: 1;
+  // Above the case study's full-bleed bands. No ground of its own: where a
+  // band runs under a line, that line takes the band's type colour instead —
+  // see `.is-on-band` below and the component, which measures it.
+  z-index: 5;
   width: 200px;
   padding-top: 0;
   display: flex;
@@ -180,6 +183,47 @@
       .section-index {
         color: var(--highlight-color);
       }
+    }
+  }
+}
+
+/* Over a band, a line takes the band's type colours (set on the case study
+   overlay, from the project's primary colour), so it reads on the band the
+   way the rest does on the page. Per line, so the change travels down the
+   index with the band's slanted edge. */
+.project-sidepanel {
+  .project-sidepanel-count,
+  li a,
+  li a .section-index {
+    transition: color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .project-sidepanel-count.is-on-band {
+    border-bottom-color: color-mix(in srgb, var(--band-muted) 40%, transparent);
+
+    .project-sidepanel-count__current {
+      color: var(--band-text);
+    }
+
+    .project-sidepanel-count__total {
+      color: var(--band-muted);
+    }
+  }
+
+  li.is-on-band a {
+    color: var(--band-muted);
+
+    .section-index {
+      color: var(--band-muted);
+    }
+
+    &:hover,
+    &.active {
+      color: var(--band-text);
+    }
+
+    &.active .section-index {
+      color: var(--band-text);
     }
   }
 }

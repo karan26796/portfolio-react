@@ -10,7 +10,7 @@
 ### 📝 Part I: The notetaking canvas
 #### I built an interactive prototype in ProtoPie to test how fast researchers could take notes during a live call.
 
-I studied a few competitors to add some controls that could make sense. </br></br>
+I studied a few competitors to add some controls that could make sense.
 
 #### 🔴 What didn't work
 - **Looked like a chat** — The interface felt like a messaging app, not a notetaking workspace.
@@ -36,7 +36,7 @@ I looked at the existing tools researchers used like Google Docs, Notion and mad
 ### 🔄 Clearer notetaker demarcation
 I iterated the design to show who was taking the note.
 
-</br>
+
 
 #### 🔴 What didn't work
 - **No real value** — The demarcation didn't add any value to the design.
@@ -77,10 +77,10 @@ There were broadly two ways in which researchers conducted an interview:
 ### 🔄 Making the script visible
 I tried a variation where the current question could be shown with the previous and next questions. 
 
-<br/>
+
 
 #### 🔴 What didn't work
-**Didn't match the workflow** — The design didn't reflect how researchers actually move between questions.
+- **Didn't match the workflow** — The design didn't reflect how researchers actually move between questions.
 
 </section>
 
@@ -88,12 +88,12 @@ I tried a variation where the current question could be shown with the previous 
 
 <section>
 
-### 🔄 Side nav for script.
+### 🔄 Side nav for script
 I tried a variation the user could see all the questions on the left and the upcoming questions in the notetaking space.
-<br/><br/>
+
 
 #### 🔴 What didn't work
-**Too much screen real estate** — The notetaker could only take half the screen, so the nav couldn't always be shown.
+- **Too much screen real estate** — The notetaker could only take half the screen, so the nav couldn't always be shown.
 
 </section>
 
@@ -114,10 +114,13 @@ We did a quick round of testing on Notion with a mock script to see if users cou
 
 <section>
 
-### Results & Key Learnings
+<div class="cs-stats cs-stats--solo">
+<div class="cs-stat"><span class="cs-stat__num">5x</span><span class="cs-stat__label">faster insights: synthesis went from days to hours</span></div>
+</div>
 
-1. **5x faster insights** — Teams went from days to hours in their synthesis phase.
-2. **Less is more** — Removing shortcuts and panels actually made researchers faster by reducing friction.
-3. **Flexible structure** — A mix of unstructured notes and structured questions worked best for different research styles.
+#### What I learned
+
+- **Less is more** — Removing shortcuts and panels made researchers faster, by reducing friction.
+- **Flexible structure** — A mix of unstructured notes and structured questions worked best for different research styles.
 
 </section>

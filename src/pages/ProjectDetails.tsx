@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
+import StateCompare, { StateStep } from '../components/StateCompare';
+import LockFlow, { FlowStep } from '../components/LockFlow';
 import { useParams, useNavigate } from "react-router-dom";
 import "../styles/ProjectDetails.scss";
 import { useProjects } from "../utils/useProjects";
 import { NO_CASE_STUDY_IDS, unlistedProjectSummaries } from "../utils/ProjectSummaries";
 import ProjectDetailsSkeleton from "../components/ProjectDetailsSkeleton";
-import ImageWithSkeleton from "../components/ImageWithSkeleton";
 import CustomVideo from "../components/CustomVideo";
 import HtmlAnimation from "../components/HtmlAnimation";
 import ScrollyBeforeAfter, { ScrollyBeforeSlot, ScrollyAfterSlot } from "../components/ScrollyBeforeAfter";
@@ -49,6 +50,54 @@ const extractFAQ = (content: string | null) => {
     }
   }
   return { cleanContent: content, faqData: null };
+};
+
+/**
+ * Puts every run of media between sections on a dark band.
+ *
+ * Case studies are written three ways — markdown images, <img caption>, and
+ * <video>/<html-animation> — and only the last two used to get a band, so a
+ * case study told in pictures had none and one told in animations was all
+ * bands. Doing it here, on the source, makes it the same for all of them, and
+ * lets a run of pictures share one band instead of each getting its own.
+ *
+ * Only outside a <section>: media inside one belongs to its argument and stays
+ * with the prose. The blank lines around the contents are what let markdown
+ * inside the <div> still be read as markdown.
+ */
+// The state compare counts as media too, line by line, so it gets a band.
+const MEDIA_LINE = /^\s*(!\[|<img\b|<video\b|<html-animation\b|<div>\s*<html-animation\b|<\/?state-compare\b|<state-step\b)/;
+
+const wrapMediaInBands = (content: string | null): string | null => {
+  if (!content) return content;
+  const out: string[] = [];
+  let depth = 0;
+  let run: string[] | null = null;
+
+  const flush = () => {
+    if (!run) return;
+    // Trailing blank lines belong after the band, not inside it.
+    const trailing: string[] = [];
+    while (run.length && run[run.length - 1].trim() === "") trailing.unshift(run.pop()!);
+    out.push('<div class="cs-band cs-band--dark">', "", ...run, "", "</div>", ...trailing);
+    run = null;
+  };
+
+  for (const line of content.split("\n")) {
+    const opens = (line.match(/<section\b/g) || []).length;
+    const closes = (line.match(/<\/section>/g) || []).length;
+    if (depth === 0 && opens === 0 && MEDIA_LINE.test(line)) {
+      (run ??= []).push(line);
+    } else if (run && depth === 0 && opens === 0 && line.trim() === "") {
+      run.push(line);
+    } else {
+      flush();
+      out.push(line);
+    }
+    depth = Math.max(0, depth + opens - closes);
+  }
+  flush();
+  return out.join("\n");
 };
 
 const ProjectDetails: React.FC = () => {
@@ -188,9 +237,12 @@ const ProjectDetails: React.FC = () => {
   }, []);
 
   // The <faq> block is still pulled out of the markdown so it doesn't render
-  // as literal markup in the body; nothing displays it any more.
+  // as literal markup in the body; nothing displays it any more. The media
+  // bands go in here, before anything reads line numbers off the source, so
+  // the headings, the index and the overview split all see the same text.
   const { cleanContent } = React.useMemo(() => {
-    return extractFAQ(markdownContent);
+    const { cleanContent: content } = extractFAQ(markdownContent);
+    return { cleanContent: wrapMediaInBands(content) };
   }, [markdownContent]);
 
   useEffect(() => {
@@ -333,27 +385,215 @@ const ProjectDetails: React.FC = () => {
     ].filter((row) => row.value);
   }, [projectSummary]);
 
-  /**
-   * The media that opens the case study. `images[0]` where a project has a
-   * set, otherwise its single one — the same frame the card in the list leads
-   * with, so arriving here is continuous with clicking it. It may be a video.
-   */
-  const heroMedia = projectSummary?.images?.[0] || projectSummary?.img || "";
-
   // The docs format accents the lead-in of the headline. Our titles read
   // "Name : descriptor", so the name before the colon takes the accent rule
   // and the descriptor follows on its own line.
+  // A title without a colon takes the company as its lead-in instead, so
+  // every masthead opens with the same small label over the headline.
   const [titleLead, titleRest] = React.useMemo(() => {
     const raw = projectSummary?.title ?? "";
     const idx = raw.indexOf(":");
-    if (idx === -1) return [raw, ""];
+    if (idx === -1) {
+      const company = projectSummary?.company?.trim();
+      return company ? [company, raw] : [raw, ""];
+    }
     return [raw.slice(0, idx).trim(), raw.slice(idx + 1).trim()];
-  }, [projectSummary?.title]);
+  }, [projectSummary?.title, projectSummary?.company]);
+
+  /**
+   * The first section of the case study, lifted out into the overview card.
+   *
+   * Every case study opens with a <section> that states the problem and the
+   * role, which is what the card under the masthead is for. The rest is
+   * padded with as many blank lines as the overview took, so a heading below
+   * still sits on the line `headings` recorded for it and resolves to the
+   * same id the index points at.
+   */
+  const { overviewContent, bodyContent } = React.useMemo(() => {
+    if (!cleanContent) return { overviewContent: null, bodyContent: cleanContent };
+    const match = cleanContent.match(/^\s*<section>[\s\S]*?<\/section>/);
+    if (!match) return { overviewContent: null, bodyContent: cleanContent };
+    const overview = match[0];
+    const lineBreaks = (overview.match(/\n/g) || []).length;
+    return {
+      overviewContent: overview,
+      bodyContent: "\n".repeat(lineBreaks) + cleanContent.slice(overview.length),
+    };
+  }, [cleanContent]);
+
+  /**
+   * The project's primary colour, as the ground of the masthead and the dark
+   * bands, and whichever of light or dark type reads better on it. The
+   * accents run from deep greens to amber, so the type can't be fixed white.
+   */
+  const projectInk = projectSummary?.accentColor || "#1d2024";
+  const bandType = React.useMemo(() => {
+    const hex = projectInk.replace("#", "").slice(0, 6);
+    const channel = (i: number) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    };
+    const luminance = 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
+    // White type wherever it reaches 3:1, WCAG's minimum for large text: the
+    // band's type is headings and short captions, and mid-tone blues and
+    // teals read as dark grounds. Only light colours like amber get dark type.
+    const onWhite = 1.05 / (luminance + 0.05);
+    return onWhite >= 3
+      ? { text: "#ffffff", muted: "rgba(255, 255, 255, 0.72)" }
+      : { text: "#111111", muted: "rgba(17, 17, 17, 0.7)" };
+  }, [projectInk]);
+
+  /** Renderers shared by the overview card and the body, so both read alike. */
+  const markdownComponents = React.useMemo(
+    () =>
+      ({
+        // Keyed on where the heading sits in the source, which react-markdown
+        // carries on the node — so a heading and its index entry always
+        // resolve to the same anchor however often this re-renders.
+        h3: ({ node, children, ...props }: any) => {
+          const line = node?.position?.start?.line;
+          const id =
+            (line != null && idByLine.get(line)) || slugify(String(children));
+          return (
+            <ScrollReveal>
+              <h3 {...props} id={id}>
+                {formatSectionTitle(String(children))}
+              </h3>
+            </ScrollReveal>
+          );
+        },
+        // A 🔴 lead-in marks "what didn't work" and its kin. It becomes the
+        // label of a tinted panel, and the list under it a row of cards — see
+        // `.is-flag` in ProjectDetails.scss.
+        h4: ({ node, children, ...props }: any) => {
+          const text = React.Children.toArray(children)
+            .map((c) => (typeof c === "string" ? c : ""))
+            .join("");
+          const flagged = /^\s*🔴/u.test(text);
+          return (
+            <h4 {...props} className={flagged ? "is-flag" : undefined}>
+              {flagged ? formatSectionTitle(text) : children}
+            </h4>
+          );
+        },
+        // "**Title** — detail" items, and "**Title**: detail" or
+        // "**Title:** detail", which some case studies use instead. The title
+        // and the detail get their own spans, so a list shown as cards puts
+        // the title on its own line and drops the separator, while a plain
+        // list reads exactly as written.
+        li: ({ node, children, ...props }: any) => {
+          const parts = React.Children.toArray(children);
+          const lead = parts[0];
+          const next = parts[1];
+          if (React.isValidElement(lead) && lead.type === "strong") {
+            const leadText = React.Children.toArray((lead.props as any).children)
+              .map((c) => (typeof c === "string" ? c : ""))
+              .join("");
+            const colonInLead = /:\s*$/.test(leadText);
+            const sep = typeof next === "string" ? next.match(/^\s*[—–:]\s*/) : null;
+            if (sep || (colonInLead && typeof next === "string")) {
+              const title = colonInLead ? leadText.replace(/:\s*$/, "") : null;
+              const rest = (next as string).slice(sep ? sep[0].length : 0).replace(/^\s+/, "");
+              return (
+                <li {...props} className="has-lead">
+                  {title !== null ? <strong>{title}</strong> : lead}
+                  <span className="li-dash">{colonInLead || sep?.[0].includes(":") ? ": " : " — "}</span>
+                  <span className="li-rest">
+                    {rest}
+                    {parts.slice(2)}
+                  </span>
+                </li>
+              );
+            }
+          }
+          return <li {...props}>{children}</li>;
+        },
+        img: ({ node, caption, alt, ...props }: any) => {
+          const captionText = caption || alt || "";
+          return (
+            <ScrollReveal variant="image-reveal">
+              <figure>
+                <PausableImage alt={captionText} {...props} />
+                {captionText && <figcaption>{captionText}</figcaption>}
+              </figure>
+            </ScrollReveal>
+          );
+        },
+        // Media between sections is put on a dark band before rendering —
+        // see wrapMediaInBands.
+        video: ({ node, ...props }: any) => (
+          <ScrollReveal variant="fade">
+            <CustomVideo src={props.src} caption={props.caption} />
+          </ScrollReveal>
+        ),
+        "html-animation": ({ node, ...props }: any) => (
+          <HtmlAnimation src={props.src} caption={props.caption} ratio={props.ratio} />
+        ),
+        "scrolly-before-after": ({ node, children, ...props }: any) => (
+          <ScrollyBeforeAfter
+            before={props.before}
+            after={props.after}
+            beforelabel={props.beforelabel}
+            afterlabel={props.afterlabel}
+          >
+            {children}
+          </ScrollyBeforeAfter>
+        ),
+        "scrolly-step": ({ node, children }: any) => <>{children}</>,
+        "scrolly-before": ScrollyBeforeSlot,
+        "scrolly-after": ScrollyAfterSlot,
+        "state-compare": ({ node, children }: any) => <StateCompare>{children}</StateCompare>,
+        // Registered as itself: StateCompare finds its steps by this type.
+        "state-step": StateStep as any,
+        "lock-flow": ({ node, children, title, summary }: any) => (
+          <LockFlow title={title} summary={summary}>{children}</LockFlow>
+        ),
+        // Registered as itself: LockFlow finds its steps by this type.
+        "flow-step": FlowStep as any,
+        "wipe-compare": ({ node, ...props }: any) => (
+          <ScrollWipeCompare
+            before={props.before}
+            after={props.after}
+            beforelabel={props.beforelabel}
+            afterlabel={props.afterlabel}
+            beforecaption={props.beforecaption}
+            aftercaption={props.aftercaption}
+          />
+        ),
+        "award-cta": ({ node, ...props }: any) => (
+          <AwardProgramCTA label={props.label} variant={props.variant} />
+        ),
+        "award-card": ({ node, ...props }: any) => (
+          <AwardCard
+            title={props.title}
+            description={props.description}
+            tags={props.tags ? String(props.tags).split(",").map((t: string) => t.trim()) : undefined}
+            editable={props.editable === "true"}
+          />
+        ),
+        "nominee-row": ({ node, ...props }: any) => (
+          <NomineeRow
+            name={props.name}
+            role={props.role}
+            comment={props.comment}
+            editable={props.editable === "true"}
+          />
+        ),
+      }) as any,
+    [idByLine]
+  );
 
   return (
     <div
       className="reader-mode-overlay"
-      style={{ "--page-accent": pageAccent } as React.CSSProperties}
+      style={
+        {
+          "--page-accent": pageAccent,
+          "--project-ink": projectInk,
+          "--band-text": bandType.text,
+          "--band-muted": bandType.muted,
+        } as React.CSSProperties
+      }
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
       }}
@@ -374,7 +614,7 @@ const ProjectDetails: React.FC = () => {
               <div className="project-details-main-content">
                 <div className="docs-layout">
                   {/* Left of the column on a wide screen, hidden below that —
-                      see ProjectDetails.scss, where the grid decides. */}
+                      see ProjectSidePanel.scss. */}
                   <ProjectSidePanel
                     headers={headings}
                     onHeaderClick={scrollToHeader}
@@ -385,155 +625,58 @@ const ProjectDetails: React.FC = () => {
                   />
 
                   <div className="docs-main">
-                    <header className="docs-hero">
-                      <div className="docs-hero__head">
-                      {projectSummary.year && (
-                        <p className="docs-hero__stamp">{projectSummary.year}</p>
-                      )}
-                      <h1 className="docs-hero__title">
-                        {/* The accent rule only reads as an accent when it
-                            underlines a short lead-in, so it's reserved for
-                            titles that actually split on a colon. */}
-                        <span
-                          className={`docs-hero__title-lead${titleRest ? " has-accent" : ""}`}
-                        >
-                          {titleLead}
-                        </span>
-                        {titleRest && (
-                          <span className="docs-hero__title-rest">{titleRest}</span>
-                        )}
-                      </h1>
-                      </div>
+                    {/* The masthead: a full-bleed band in the project's
+                        colour, title on the left and the summary and facts on
+                        the right. Its bottom edge is cut on a slant, and the
+                        overview card rises over it. It is also the cover the
+                        side index waits for the reader to scroll past. */}
+                    <header className="cs-masthead" ref={coverRef}>
+                      <div className="cs-masthead__inner">
+                        {/* The title alone, with no company or product
+                            label above it: the Org row beside it names the
+                            company. A title that splits on a colon shows only
+                            the part after it. */}
+                        <h1 className="cs-masthead__title">
+                          <span className="cs-masthead__title-rest">{titleRest || titleLead}</span>
+                        </h1>
 
-                      {/* Everything you need before deciding to read on: what
-                          the work was, then the facts of it. Beside the title
-                          on a wide screen, under it once the column narrows. */}
-                      <div className="docs-hero__aside">
-                        {projectSummary.description && (
-                          <p className="docs-hero__lede">{projectSummary.description}</p>
-                        )}
+                        {/* Everything you need before deciding to read on:
+                            what the work was, then the facts of it. */}
+                        <div className="cs-masthead__aside">
+                          {projectSummary.description && (
+                            <p className="cs-masthead__lede">{projectSummary.description}</p>
+                          )}
 
-                        {heroMeta.length > 0 && (
-                          <dl className="docs-hero__meta">
-                            {heroMeta.map(({ label, value }) => (
-                              <div className="docs-hero__meta-row" key={label}>
-                                <dt>{label}</dt>
-                                <dd>{value}</dd>
-                              </div>
-                            ))}
-                          </dl>
-                        )}
+                          {heroMeta.length > 0 && (
+                            <dl className="cs-masthead__meta">
+                              {heroMeta.map(({ label, value }) => (
+                                <div className="cs-masthead__meta-row" key={label}>
+                                  <dt>{label}</dt>
+                                  <dd>{value}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                          )}
+                        </div>
                       </div>
                     </header>
 
-                    {/* The project's own media, between the facts and the
-                        argument — the case study proper starts below it.
-
-                        ImageWithSkeleton rather than a bare <img>: several
-                        projects lead with an .mp4 rather than a still, and it
-                        already picks the right element for the file. A <div>
-                        rather than a <figure> because index.scss gives every
-                        `figure img` a border, a radius and 140% width, none of
-                        which belong on a full-column opener. */}
-                    {heroMedia && (
-                      <div className="docs-hero-media" ref={coverRef}>
-                        <ImageWithSkeleton
-                          src={heroMedia}
-                          alt=""
-                          skeletonAspectRatio="16 / 9"
-                        />
+                    {/* The overview card: the opening section of the case
+                        study, overlapping the masthead. */}
+                    {overviewContent && (
+                      <div className="cs-overview">
+                        <div className="cs-overview__body project-details">
+                          <ReactMarkdown rehypePlugins={[rehypeRaw]} components={markdownComponents}>
+                            {overviewContent}
+                          </ReactMarkdown>
+                        </div>
                       </div>
                     )}
 
                     <div ref={contentRef} className="project-details">
-                      {cleanContent ? (
-                        <ReactMarkdown
-                          rehypePlugins={[rehypeRaw]}
-                          components={{
-                            // Keyed on where the heading sits in the source,
-                            // which react-markdown carries on the node — so a
-                            // heading and its index entry always resolve to
-                            // the same anchor however often this re-renders.
-                            h3: ({ node, children, ...props }: any) => {
-                              const line = node?.position?.start?.line;
-                              const id =
-                                (line != null && idByLine.get(line)) ||
-                                slugify(String(children));
-                              return (
-                                <ScrollReveal>
-                                  <h3 {...props} id={id}>
-                                    {formatSectionTitle(String(children))}
-                                  </h3>
-                                </ScrollReveal>
-                              );
-                            },
-                            img: ({ node, caption, alt, ...props }: any) => {
-                              const captionText = caption || alt || "";
-                              return (
-                                <ScrollReveal variant="image-reveal">
-                                  <figure>
-                                    <PausableImage alt={captionText} {...props} />
-                                    {captionText && <figcaption>{captionText}</figcaption>}
-                                  </figure>
-                                </ScrollReveal>
-                              );
-                            },
-                            video: ({ node, ...props }: any) => {
-                              const customProps = props as any;
-                              return (
-                                <ScrollReveal variant="fade">
-                                  <CustomVideo src={props.src} caption={customProps.caption} />
-                                </ScrollReveal>
-                              );
-                            },
-                            "html-animation": ({ node, ...props }: any) => (
-                              <HtmlAnimation src={props.src} caption={props.caption} ratio={props.ratio} />
-                            ),
-                            "scrolly-before-after":({ node, children, ...props }: any) => (
-                              <ScrollyBeforeAfter
-                                before={props.before}
-                                after={props.after}
-                                beforelabel={props.beforelabel}
-                                afterlabel={props.afterlabel}
-                              >
-                                {children}
-                              </ScrollyBeforeAfter>
-                            ),
-                            "scrolly-step": ({ node, children }: any) => <>{children}</>,
-                            "scrolly-before": ScrollyBeforeSlot,
-                            "scrolly-after": ScrollyAfterSlot,
-                            "wipe-compare": ({ node, ...props }: any) => (
-                              <ScrollWipeCompare
-                                before={props.before}
-                                after={props.after}
-                                beforelabel={props.beforelabel}
-                                afterlabel={props.afterlabel}
-                                beforecaption={props.beforecaption}
-                                aftercaption={props.aftercaption}
-                              />
-                            ),
-                            "award-cta": ({ node, ...props }: any) => (
-                              <AwardProgramCTA label={props.label} variant={props.variant} />
-                            ),
-                            "award-card": ({ node, ...props }: any) => (
-                              <AwardCard
-                                title={props.title}
-                                description={props.description}
-                                tags={props.tags ? String(props.tags).split(",").map((t: string) => t.trim()) : undefined}
-                                editable={props.editable === "true"}
-                              />
-                            ),
-                            "nominee-row": ({ node, ...props }: any) => (
-                              <NomineeRow
-                                name={props.name}
-                                role={props.role}
-                                comment={props.comment}
-                                editable={props.editable === "true"}
-                              />
-                            ),
-                          } as any}
-                        >
-                          {cleanContent}
+                      {bodyContent ? (
+                        <ReactMarkdown rehypePlugins={[rehypeRaw]} components={markdownComponents}>
+                          {bodyContent}
                         </ReactMarkdown>
                       ) : <div>Project content not available</div>}
                     </div>

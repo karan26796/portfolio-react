@@ -45,9 +45,15 @@ export interface DayContribution {
     seven-column block exactly. */
 export const LOADER_DAYS = 35;
 
+/** Weeks in the calendar grid: about six months, matching the totals. */
+export const CALENDAR_WEEKS = 26;
+
 export interface Activity {
   months: MonthContribution[];
   days: DayContribution[];
+  /** Every day of the last CALENDAR_WEEKS weeks, Sunday first, ending today.
+      Drawn as a week-by-day calendar, one column a week. */
+  calendar: DayContribution[];
   /** Commits authored across the months on show. */
   totalCommits: number;
   /** Commits authored in the last 30 days. */
@@ -126,6 +132,8 @@ function readCachedActivity(): Activity | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { at: number; activity: Activity };
     if (Date.now() - parsed.at > ACTIVITY_TTL_MS) return null;
+    // A cache from before the calendar existed has nothing to draw it from.
+    if (!Array.isArray(parsed.activity.calendar)) return null;
     // Only trust a cache written today, so the day grid never lags a day.
     if (parsed.activity.days[parsed.activity.days.length - 1]?.date !== isoDay(new Date())) return null;
     return parsed.activity;
@@ -203,9 +211,22 @@ async function loadActivity(): Promise<Activity> {
     days.push({ date: key, count, level: levelForDay(count) });
   }
 
+  /* The calendar starts on the Sunday CALENDAR_WEEKS - 1 weeks before this
+     week's, so every column is a whole week and the last ends today. */
+  const calendar: DayContribution[] = [];
+  const start = new Date();
+  start.setUTCDate(start.getUTCDate() - start.getUTCDay() - (CALENDAR_WEEKS - 1) * 7);
+  const today = isoDay(new Date());
+  for (const d = new Date(start); isoDay(d) <= today; d.setUTCDate(d.getUTCDate() + 1)) {
+    const key = isoDay(d);
+    const count = dayCounts.get(key) || 0;
+    calendar.push({ date: key, count, level: levelForDay(count) });
+  }
+
   const activity: Activity = {
     months,
     days,
+    calendar,
     totalCommits: months.reduce((sum, m) => sum + (m.count ?? 0), 0),
     recentCommits,
   };
@@ -249,6 +270,70 @@ export function useGitHubActivity() {
 
   return { activity, loading, failed };
 }
+
+/**
+ * The last six months as GitHub draws them: a column a week, a square a day,
+ * Sunday at the top. Placeholder squares hold the grid's shape while the data
+ * is on its way, so nothing moves when it lands.
+ */
+export const ContributionCalendar: React.FC = () => {
+  const { activity, failed } = useGitHubActivity();
+  const days: (DayContribution | null)[] =
+    activity?.calendar ?? Array.from({ length: CALENDAR_WEEKS * 7 }, () => null);
+
+  return (
+    <div
+      className="contribution-calendar"
+      role="img"
+      aria-label={
+        activity
+          ? `${activity.totalCommits} GitHub contributions in the last ${MAX_MONTHS} months`
+          : "GitHub contributions, loading"
+      }
+    >
+      {days.map((day, i) => (
+        <span
+          key={day?.date ?? i}
+          className={`contribution-calendar__day level-${!day || failed ? 0 : day.level}`}
+          title={
+            day && !failed
+              ? `${day.count} contribution${day.count === 1 ? "" : "s"}, ${new Date(
+                  day.date + "T00:00:00Z"
+                ).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}`
+              : undefined
+          }
+        />
+      ))}
+    </div>
+  );
+};
+
+/**
+ * The calendar with one line saying what it means: the work gets built, not
+ * just designed. The whole grid links to the GitHub profile.
+ */
+export const BuildProof: React.FC = () => {
+  const { activity, failed } = useGitHubActivity();
+  return (
+    <div className="build-proof">
+      <p className="build-proof__line">
+        I design and build.{" "}
+        {activity && !failed
+          ? `${activity.totalCommits} contributions in ${MAX_MONTHS} months.`
+          : `${MAX_MONTHS} months of it on GitHub.`}
+      </p>
+      <a
+        className="build-proof__calendar"
+        href={`https://github.com/${USERNAME}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub profile"
+      >
+        <ContributionCalendar />
+      </a>
+    </div>
+  );
+};
 
 const GitHubCommitBoard: React.FC<GitHubCommitBoardProps> = ({ compact = false }) => {
   const { activity, loading, failed } = useGitHubActivity();

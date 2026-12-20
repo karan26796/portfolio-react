@@ -45,13 +45,15 @@ export type ProjectSummary = ProjectCardData & { meta: ProjectMeta };
  * - Reorder ids to change display order
  */
 export const PROJECT_DISPLAY_ORDER: string[] = [
-  "12",
+  // Keka Awards leads, then Glific.
   "8",
-  "7",
-  // "9",
-  // "6",
+  "13",
   "1",
   "10",
+  // "12", the HR copilot — kept for a mini updates section
+  // "7", Kekawish — kept for a mini updates section
+  // "9",
+  // "6",
   // "2",
   // "5",
   // "11",
@@ -70,6 +72,7 @@ export const FEATURED_PROJECT_COUNT = 3;
 const projectsById: Record<string, ProjectSummary> = {
   "13": {
     id: "13",
+    chapter: "Platform redesign",
     company: "Glific",
     newdesc: "NGOs run their WhatsApp programmes on Glific, and its navigation had grown into one long sidebar.",
     description: "Redesigning Glific, the WhatsApp platform NGOs use to run programmes with the people they serve.",
@@ -90,6 +93,7 @@ const projectsById: Record<string, ProjectSummary> = {
   },
   "10": {
     id: "10",
+    chapter: "Mobile, end to end",
     company: "AI experiments",
     newdesc: "Gated community residents rely on external networks for job referrals.",
     description: "Developed & designed an app to help people in gated communities post jobs and get referrals",
@@ -121,7 +125,7 @@ const projectsById: Record<string, ProjectSummary> = {
     tags: ["AI Agent", "Prototyping", "Enterprise UX"],
     type: "client",
     details: "AI co-pilot to help HRBPs identify early attrition; Managers engage their team members; and employees communicate upwards.",
-    accentColor: "#4f46e5",
+    accentColor: "#5842B4f1",
     bgColor: "#f4f6ffff",
     meta: {
       duration: "2026",
@@ -181,17 +185,18 @@ const projectsById: Record<string, ProjectSummary> = {
   },
   "8": {
     id: "8",
+    chapter: "Shipping without a PM",
     company: "Keka HR",
-    newdesc: "Customers were complaing about old platform due to missing features and broken loops ",
+    newdesc: "Low platform adoption due to missing features and broken loops ",
     description: "Ran the entire redesign solo using AI — research, prioritization, and engineering handoff — with no PM on the project.",
-    title: "How I Revamped Keka's Awards Platform using AI workflows without a PM",
+    title: "How I revamped Keka's awards platform using AI workflows without a PM",
     img: awardRevamo,
     year: "Keka HR / 2026",
     tags: ["UX Research", "AI prototyping", "Product management"],
     tools: ["NotebookLM", "Descript", "Figma"],
     type: "client",
     details: "Unblocked 10+ sales deals by removing restrictions in Awards platform, using AI-native workflows while driving the work end-to-end without a PM.",
-    accentColor: "#9333ea",
+    accentColor: "#5842B4",
     // Page background while this project is the active card in the scrolling
     // project list. Omit it to fall back to a tone sampled from `img`.
     bgColor: "#fffcf8ff",
@@ -216,7 +221,7 @@ const projectsById: Record<string, ProjectSummary> = {
     tags: ["Systems Thinking", "Revenue Growth"],
     type: "client",
     details: "Designed a unified Rewards platform natively integrated into Keka's HRMS, driving a new revenue stream and securing 140+ accounts.",
-    accentColor: "#ff6b00",
+    accentColor: "#5842B4",
     bgColor: "#fff2e6ff",
     meta: {
       duration: "Jun'24 – Nov'24",
@@ -261,7 +266,7 @@ const projectsById: Record<string, ProjectSummary> = {
     tools: ["Claude", "Figma"],
     type: "client",
     details: "Scaled weekly engagement from 15k to 100k users by adding delight when people wish each other on their special day",
-    accentColor: "#ec4899",
+    accentColor: "#5842B4",
     bgColor: "#fdfbffff",
     story: "The time a simple CTA 6x'ed engagement.",
     meta: {
@@ -273,10 +278,11 @@ const projectsById: Record<string, ProjectSummary> = {
   },
   "1": {
     id: "1",
+    chapter: "0 → 1 with AI",
     company: "Looppanel",
     newdesc: "Research data was scattered across multiple tools that were not linked",
     description: "Zoom bot helped consolidate all the research data into a single view for user researchers",
-    title: "Cut Research Synthesis Time by 5x with an AI-Powered Meeting Bot",
+    title: "Cut research synthesis time by 5x with an AI-powered meeting bot",
     tools: ["ProtoPie", "Figma"],
     img: loopnote,
     // images: [loopnote, final, questions],
@@ -284,7 +290,7 @@ const projectsById: Record<string, ProjectSummary> = {
     tags: ["Competitor study", "User research", "Prototyping"],
     type: "client",
     details: "Zoom bot with question script to record notes & generate transcript to remove 5 external tools from the workflow ",
-    accentColor: "#8b5cf6",
+    accentColor: "#537FE5",
     bgColor: "#f4f7ffff",
     story: "The time I replaced 5 tools with one AI bot.",
     meta: {
@@ -327,7 +333,7 @@ const projectsById: Record<string, ProjectSummary> = {
     tags: ["Product", "Design research"],
     type: "client",
     details: "Information architecture revamp",
-    accentColor: "#7c3aed",
+    accentColor: "#537FE5",
     bgColor: "#f3e8ffff",
     meta: {
       duration: "Jun'22 – Jul'22",
@@ -347,7 +353,7 @@ const projectsById: Record<string, ProjectSummary> = {
     tags: ["IoT", "Behavioral Design"],
     type: "client",
     details: "Master's Project / NID",
-    accentColor: "#10b981",
+    accentColor: "#537FE5",
     bgColor: "#ecfdf5ff",
     meta: {
       duration: "Aug'22 – Oct'22",
@@ -372,10 +378,11 @@ export const mainProjectSummaries = projectSummaries.slice(0, FEATURED_PROJECT_C
 
 /**
  * Projects kept out of the list (and out of "next project"), but still open
- * by their own link, /project/<id>. Glific 2.0 is unlisted while its case
- * study is being written.
+ * by their own link, /project/<id>.
  */
-export const UNLISTED_PROJECT_IDS: string[] = ["13"];
+// Off the home list, but their pages still open by link (Kekawish, for the
+// mini updates).
+export const UNLISTED_PROJECT_IDS: string[] = ["7"];
 
 export const unlistedProjectSummaries: ProjectSummary[] = UNLISTED_PROJECT_IDS
   .map((id) => projectsById[id])

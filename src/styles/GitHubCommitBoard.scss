@@ -205,3 +205,48 @@
     }
   }
 }
+
+/* The six-month calendar: a column a week, a square a day, Sunday on top.
+   Square size follows the width it's given, so it fills its column. */
+.contribution-calendar {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  width: 100%;
+
+  &__day {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background-color: var(--bg-color-high);
+
+    &.level-1 { background-color: #0e4429; }
+    &.level-2 { background-color: #006d32; }
+    &.level-3 { background-color: #26a641; }
+    &.level-4 { background-color: #39d353; }
+  }
+}
+
+/* The calendar with its one line. See BuildProof in GitHubCommitBoard.tsx. */
+.build-proof {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+
+  &__line {
+    margin: 0;
+    font-size: 0.95em;
+    color: var(--secondary-text);
+  }
+
+  &__calendar {
+    display: block;
+    border-radius: 4px;
+
+    &:focus-visible {
+      outline: 2px solid var(--highlight-color, currentColor);
+      outline-offset: 4px;
+    }
+  }
+}

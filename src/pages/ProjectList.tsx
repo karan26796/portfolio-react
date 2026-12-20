@@ -18,6 +18,8 @@ interface ProjectListProps {
     showDivider?: boolean;
     enableTilt?: boolean;
   }>;
+  /** Where a card goes when clicked. Defaults to the project's case study. */
+  onProjectClick?: (projectId: string) => void;
 }
 
 const COMPANY_TENURES: Record<string, string> = {
@@ -62,6 +64,9 @@ const yearOnly = (project: ProjectCardData) => project.year?.split('/').pop()?.t
  * unchanged, so flipping this back is the whole revert.
  */
 const STICKY_STACK_ENABLED = false;
+
+/** The numbered chapter label above each card. Hidden for now. */
+const SHOW_CHAPTER_LABELS = false;
 
 const HOLD_VH_PER_CARD = 60;
 
@@ -123,7 +128,7 @@ const parseColor = (input: string): Rgb | null => {
 const mixRgb = (from: Rgb, to: Rgb, t: number): Rgb =>
   [0, 1, 2].map((i) => from[i] + (to[i] - from[i]) * t) as Rgb;
 
-const ProjectList: React.FC<ProjectListProps> = ({ projectData, cardComponent: ProjectCard }) => {
+const ProjectList: React.FC<ProjectListProps> = ({ projectData, cardComponent: ProjectCard, onProjectClick }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -135,6 +140,7 @@ const ProjectList: React.FC<ProjectListProps> = ({ projectData, cardComponent: P
   const [bgColors, setBgColors] = useState<Record<string, string>>({});
 
   const handleCardClick = (projectId: string) => {
+    if (onProjectClick) return onProjectClick(projectId);
     navigate(`/project/${projectId}`);
   };
 
@@ -388,6 +394,16 @@ const ProjectList: React.FC<ProjectListProps> = ({ projectData, cardComponent: P
                   of them at once or — for the ones translated off-stage —
                   never fire, leaving them stuck at opacity 0 as they slide in. */}
               <CardShell className="project-stage-card__inner">
+                {/* The project's part in the home page's story, numbered. Off
+                    for now; the labels stay in ProjectSummaries.ts. */}
+                {SHOW_CHAPTER_LABELS && project.chapter && (
+                  <span className="project-stage-card__chapter">
+                    <span className="project-stage-card__chapter-num">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    {project.chapter}
+                  </span>
+                )}
                 {/* Sits in the card's normal flow, so it scrolls and pushes
                     along with the card's content rather than holding its own
                     position at the top of the stage. */}
