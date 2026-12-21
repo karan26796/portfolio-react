@@ -128,6 +128,19 @@ const parseColor = (input: string): Rgb | null => {
 const mixRgb = (from: Rgb, to: Rgb, t: number): Rgb =>
   [0, 1, 2].map((i) => from[i] + (to[i] - from[i]) * t) as Rgb;
 
+/**
+ * The card's anchor: the part of its title before the colon, slugged —
+ * "Interconnect : Professional networking…" becomes "interconnect", so a
+ * link like /home#interconnect lands on that card.
+ */
+const projectAnchor = (project: ProjectCardData) =>
+  (project.title || "")
+    .split(":")[0]
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || `project-${project.id}`;
+
 const ProjectList: React.FC<ProjectListProps> = ({ projectData, cardComponent: ProjectCard, onProjectClick }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -138,6 +151,49 @@ const ProjectList: React.FC<ProjectListProps> = ({ projectData, cardComponent: P
   const [isSectionPinned, setIsSectionPinned] = useState(false);
   const [colorRamp, setColorRamp] = useState(0);
   const [bgColors, setBgColors] = useState<Record<string, string>>({});
+
+  /**
+   * Lands a shared link such as /home#interconnect on its card. The browser
+   * can't do this itself: the cards mount after a loading skeleton, App
+   * resets the scroll to the top whenever there's a hash, and the intro
+   * loader locks the body's scroll while it's up. So this waits for the card
+   * and for the lock to lift, then scrolls; and corrects once more after
+   * images finish loading, since they shift the layout.
+   */
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id || location.pathname !== "/home") return;
+
+    const scrollToCard = (behavior: ScrollBehavior) => {
+      const card = document.getElementById(id);
+      if (!card || !containerRef.current?.contains(card)) return false;
+      if (document.body.style.overflow === "hidden") return false;
+      const top = card.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top, behavior });
+      return true;
+    };
+
+    let tries = 0;
+    let landed = false;
+    const poll = window.setInterval(() => {
+      tries += 1;
+      if (scrollToCard("auto") || tries > 50) {
+        landed = tries <= 50;
+        window.clearInterval(poll);
+      }
+    }, 150);
+    const onLoad = () => {
+      // Only nudge if we already landed and the reader hasn't moved away.
+      if (landed) window.setTimeout(() => scrollToCard("auto"), 100);
+    };
+    window.addEventListener("load", onLoad, { once: true });
+    return () => {
+      window.clearInterval(poll);
+      window.removeEventListener("load", onLoad);
+    };
+    // Only on arrival with a hash — not on every route change underneath.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.hash]);
 
   const handleCardClick = (projectId: string) => {
     if (onProjectClick) return onProjectClick(projectId);
@@ -363,6 +419,8 @@ const ProjectList: React.FC<ProjectListProps> = ({ projectData, cardComponent: P
           return (
             <div
               key={project.id}
+              // Anchor for shareable links, e.g. /home#interconnect.
+              id={projectAnchor(project)}
               // The side classes are kept for anything that only needs to know
               // which half of the page the card leans to — the story note uses
               // them to place itself opposite. The exact position comes from
