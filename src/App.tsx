@@ -12,7 +12,6 @@ import ProjectList from "./pages/ProjectList";
 import "./styles/HomeBands.scss";
 import MiniUpdates from "./components/MiniUpdates";
 import StoryChapter from "./components/StoryChapter";
-import { BuildProof } from "./components/GitHubCommitBoard";
 
 /** The mini updates section, off until it is built out. */
 const SHOW_MINI_UPDATES = false;
@@ -377,15 +376,11 @@ const HomePage: React.FC = () => {
             things put out to be looked at sit apart from the case studies
             above and the testimonials below. */}
         <div className="dotted-board home-band">
-          {/* The heading, with the proof that the work gets built beside it:
-              six months of GitHub, a square a day. */}
           <div className="home-beyond-head">
             <StoryChapter
               title="Beyond my projects"
-              lede="I teach Figma to designers and teams, and put out files and experiments for other designers to use."
-              link={{ to: "/figma-training", label: "See Figma training" }}
+              lede="Experiments and files I put out for people to use."
             />
-            <BuildProof />
           </div>
           <div data-accent={EXPERIMENTS_ACCENT} className="home-experiments-section">
             <Experiments layout="grid" title="" />

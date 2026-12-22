@@ -206,7 +206,7 @@
   }
 }
 
-/* The six-month calendar: a column a week, a square a day, Sunday on top.
+/* The year's calendar: a column a week, a square a day, Sunday on top.
    Square size follows the width it's given, so it fills its column. */
 .contribution-calendar {
   display: grid;
@@ -221,32 +221,51 @@
     border-radius: 2px;
     background-color: var(--bg-color-high);
 
+    /* A year of squares is too fine for a phone, so the first 26 weeks go. */
+    @media (max-width: 700px) {
+      &:nth-child(-n + 182) {
+        display: none;
+      }
+    }
+
     &.level-1 { background-color: #0e4429; }
     &.level-2 { background-color: #006d32; }
     &.level-3 { background-color: #26a641; }
     &.level-4 { background-color: #39d353; }
+
+    /* The day's count, above the square under the pointer. */
+    &[data-label]:hover {
+      position: relative;
+      z-index: 2;
+      outline: 1px solid var(--primary-text);
+
+      &::after {
+        content: attr(data-label);
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 0.4em 0.65em;
+        border-radius: 0.4em;
+        background: var(--primary-text);
+        color: var(--bg-color);
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+    }
   }
 }
 
-/* The calendar with its one line. See BuildProof in GitHubCommitBoard.tsx. */
+/* The calendar as a link. See BuildProof in GitHubCommitBoard.tsx. */
 .build-proof {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9em;
+  display: block;
+  border-radius: 4px;
 
-  &__line {
-    margin: 0;
-    font-size: 0.95em;
-    color: var(--secondary-text);
-  }
-
-  &__calendar {
-    display: block;
-    border-radius: 4px;
-
-    &:focus-visible {
-      outline: 2px solid var(--highlight-color, currentColor);
-      outline-offset: 4px;
-    }
+  &:focus-visible {
+    outline: 2px solid var(--highlight-color, currentColor);
+    outline-offset: 4px;
   }
 }

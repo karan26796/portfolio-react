@@ -576,8 +576,24 @@
     }
 }
 
+/* A year of GitHub under the close, across the full content width. */
+.footer-build {
+    width: 100%;
+    max-width: var(--max-width-container);
+    margin: 0 auto;
+    padding: 0 2em 3em;
+    box-sizing: border-box;
+
+    @media (max-width: 900px) {
+        padding: 0 1.5em 2.5em;
+    }
+}
+
 /* Under the close, one quiet line: who, and where else to find them. */
 .footer-line {
+    --line-inset: 2em;
+
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -586,14 +602,30 @@
     width: 100%;
     max-width: var(--max-width-container);
     margin: 0 auto;
-    padding: 1.25em 2em 3em;
+    padding: 1.25em var(--line-inset) 3em;
     box-sizing: border-box;
-    border-top: 1px solid var(--border-color);
-    font-size: 0.9rem;
     color: var(--tertiary-text);
 
+    /* Sized on the children, so the inset's em is the same one the blocks
+       above use and the edges line up. */
+    > * {
+        font-size: 0.9rem;
+    }
+
     @media (max-width: 900px) {
-        padding: 1.25em 1.5em 2.5em;
+        --line-inset: 1.5em;
+        padding-bottom: 2.5em;
+    }
+
+    /* The divider, held to the content's edges rather than the padding's. */
+    &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: var(--line-inset);
+        right: var(--line-inset);
+        height: 1px;
+        background: var(--border-color);
     }
 
     &__who {

@@ -87,9 +87,9 @@ const ScrambleText: React.FC<{ text: string; chars: ScrambleChar[] }> = ({ text,
 /** The four ways of working, shown one at a time under the name. */
 const CLAIMS = [
   "I hear what users don't say.",
-  "I take products from 0 → 1, then scale them.",
-  "I keep design moving with a small team.",
-  "I build the team, not just the product.",
+  "I design 0-1 products for scale.",
+  "I keep design moving with limited resources.",
+  "I mentor, hire, and lead design teams",
 ];
 
 /** How long each claim stays before the next one comes in. */

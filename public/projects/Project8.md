@@ -109,7 +109,6 @@ With two sprints, the test was simple: does it stop a program from running? Ever
 <state-step stage="Post launch" action="Edit dates" before="/project-imgs/award program/Old-04.webp" after="/project-imgs/award program/New-04.webp" change="Dates can change any time until winners are announced, and the dialog says so." impact="A date set too early no longer means rebuilding the whole program."></state-step>
 <state-step stage="Nominations locked in" action="Close nominations" before="/project-imgs/award program/Old-05.webp" after="/project-imgs/award program/New-05.webp" change="A Close nominations button replaces the countdown to the closing date." impact="Admins close nominations when the team is ready, not when a date runs out."></state-step>
 <state-step stage="Winner selection" action="Announce winners" before="/project-imgs/award program/Old-07.webp" after="/project-imgs/award program/New-07.webp" change="Announce winners is a real action, not a countdown to the selection date." impact="Winners picked offline, in leadership meetings, go live as soon as they're decided."></state-step>
-<state-step stage="Winner announcement" before="/project-imgs/award program/Old-08.webp" change="Certificates carry the company's logo, signatures and theme, set before winners are announced." impact="Programs feel like the company's own, the reason some customers had abandoned them."></state-step>
 </state-compare>
 
 <section>

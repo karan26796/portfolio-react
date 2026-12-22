@@ -1783,7 +1783,7 @@
             max-width: none;
         }
 
-        /* Oversized quote marks in the project's colour, set behind the
+        /* Oversized quote marks in a muted grey, set quietly behind the
            words: the opening one at the top left, the closing one at the
            bottom right, with the text running over both. */
         &::before,
@@ -1794,7 +1794,7 @@
             font-size: 5.5em;
             font-weight: 700;
             line-height: 1;
-            color: color-mix(in srgb, var(--project-ink, var(--tertiary-text)) 22%, transparent);
+            color: color-mix(in srgb, var(--tertiary-text) 18%, transparent);
             pointer-events: none;
         }
 

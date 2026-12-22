@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { CalendarBlank } from "@phosphor-icons/react";
 import ScrollReveal from "./ScrollReveal";
-import GitHubCommitBoard, { useGitHubActivity } from "./GitHubCommitBoard";
+import GitHubCommitBoard, { BuildProof, useGitHubActivity } from "./GitHubCommitBoard";
 import PixelGrass from "./PixelGrass";
 import StoryChapter from "./StoryChapter";
 import AgentPromptCard from "./AgentPromptCard";
@@ -173,8 +173,8 @@ const Footer: React.FC = () => {
 
         {/* On the home page the footer is also the page's close. On the left,
             the statement and one main action, a call. On the right, a box to
-            ask the agent anything. Under both, one quiet line of who and
-            where. Every other page keeps the plain footer below. */}
+            ask the agent anything. Under both, a year of GitHub, a square a
+            day, then one quiet line of who and where. Every other page keeps the plain footer below. */}
         {showTalk ? (
           <>
             <div className="footer-talk">
@@ -209,6 +209,10 @@ const Footer: React.FC = () => {
                   questions={TALK_QUESTIONS}
                 />
               </div>
+            </div>
+
+            <div className="footer-build">
+              <BuildProof />
             </div>
 
             <div className="footer-line">
