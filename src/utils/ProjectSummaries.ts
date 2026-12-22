@@ -49,13 +49,13 @@ export const PROJECT_DISPLAY_ORDER: string[] = [
   "8",
   // "13", Glific — hidden for now; to bring it back, uncomment it here and
   // take it out of UNLISTED_PROJECT_IDS
+  "7", // Kekawish
   "1",
+  // "2", Looppanel, highlights view — hidden for now, same as Glific above
   "10",
   // "12", the HR copilot — kept for a mini updates section
-  // "7", Kekawish — kept for a mini updates section
   // "9",
   // "6",
-  // "2",
   // "5",
   // "11",
   // "10",
@@ -381,9 +381,9 @@ export const mainProjectSummaries = projectSummaries.slice(0, FEATURED_PROJECT_C
  * Projects kept out of the list (and out of "next project"), but still open
  * by their own link, /project/<id>.
  */
-// Off the home list, but their pages still open by link (Kekawish, for the
-// mini updates; Glific, hidden for now).
-export const UNLISTED_PROJECT_IDS: string[] = ["7", "13"];
+// Off the home list, but their pages still open by link (Glific and
+// Looppanel's highlights view, both hidden for now).
+export const UNLISTED_PROJECT_IDS: string[] = ["13", "2"];
 
 export const unlistedProjectSummaries: ProjectSummary[] = UNLISTED_PROJECT_IDS
   .map((id) => projectsById[id])
