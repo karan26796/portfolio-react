@@ -1,0 +1,39 @@
+/* ============================================================================
+   SELECTED WORK
+   Four pieces right after the hero, one per way of working, each as the same
+   large card the project list uses.
+   ========================================================================== */
+
+.how-i-work {
+  width: 100%;
+  max-width: var(--max-width-container);
+  margin: 0 auto;
+  padding: 3.5em 0 8em;
+  box-sizing: border-box;
+
+  @media (max-width: 767px) {
+    padding: 2.5em 1em 5em;
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5em;
+
+    @media (max-width: 600px) {
+      gap: 2.5em;
+    }
+  }
+
+  &__statement {
+    margin: 0;
+  }
+
+  // Each piece, as the same large card the project list uses.
+  &__proof {
+    margin: 0;
+  }
+}

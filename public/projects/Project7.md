@@ -16,7 +16,7 @@
 
 <!-- #### Based on competitor analysis, we tried a few design directions that might make the experience more special. -->
 
-### 🔍 Design Direction I: Large special day cards
+### 🔍 Design direction I: Large special day cards
 #### We first tried putting large cards directly on the wall.
 
 - **What worked**: More focus on each person and a clear CTA to wish them.
@@ -28,7 +28,7 @@
 
 <section>
 
-### 🔍 Design Direction II: Dedicated wall of wishes
+### 🔍 Design direction II: Dedicated wall of wishes
 #### Next, we explored a dedicated space for everyone to make them feel special.
 
 - **What didn't work**: It felt disconnected from the main widget and fragmented user attention.
@@ -39,11 +39,11 @@
 
 <section>
 
-### 💡 The New System: Personalized & Persistent
+### 💡 The new system: Personalized & persistent
 #### We moved to a system that balances visibility with delight.
-- **Personalized wish cards**: A card showing a list of everyone who has wished you.
-- **Templated responses**: Solved the "empty slate" problem to make wishing easier.
-- **Delightful Confetti**: Added confetti for the person opening Keka and for the wisher after posting.
+- **Personalized wish cards:** A card showing a list of everyone who has wished you.
+- **Templated responses:** Solved the "empty slate" problem to make wishing easier.
+- **Delightful confetti:** Added confetti for the person opening Keka and for the wisher after posting.
 
 </section>
 
@@ -51,13 +51,15 @@
 
 <section>
 
-<h3 class="results-title">📈 Impact: 31K Users. 116K Wishes.</h3>
+<h3 class="results-title">📈 Impact: 31K users. 116K wishes.</h3>
 
-#### What started as a small feature exploded across the platform:
+#### What started as a small feature spread across the platform.
 
-- **6x User Growth**: Jumped from 5k to 31k users.
-- **7x Engagement**: Total wishes increased from 15k to 116k.
-- **3x Avg. Wishes**: The average wish count per person grew from 2 to 6.
+<div class="cs-stats">
+<div class="cs-stat"><span class="cs-stat__num">6x</span><span class="cs-stat__label">users, from 5k to 31k</span></div>
+<div class="cs-stat"><span class="cs-stat__num">7x</span><span class="cs-stat__label">wishes, from 15k to 116k</span></div>
+<div class="cs-stat"><span class="cs-stat__num">3x</span><span class="cs-stat__label">wishes per person, from 2 to 6</span></div>
+</div>
 
 </section>
 
@@ -67,8 +69,10 @@
 
 <h3 class="results-title">🗝️ What I learned</h3>
 
-1. **Simple is better**: Clear actions drive the most engagement.
-2. **Personalized experiences work**: People respond better when they feel special.
-3. **The Ripple Effect**: High engagement in one area boosts the whole platform.
+#### Three things I took away.
+
+- **Simple is better:** clear actions drive the most engagement.
+- **Personalized experiences work:** people respond better when they feel special.
+- **The ripple effect:** high engagement in one area boosts the whole platform.
 
 </section>

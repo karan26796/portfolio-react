@@ -9,6 +9,12 @@ import {
 import Dock from "./components/Dock";
 import HeaderWithCarousel from "./components/HeaderwithCarousel";
 import ProjectList from "./pages/ProjectList";
+import "./styles/HomeBands.scss";
+import MiniUpdates from "./components/MiniUpdates";
+import StoryChapter from "./components/StoryChapter";
+
+/** The mini updates section, off until it is built out. */
+const SHOW_MINI_UPDATES = false;
 import ProjectCard from "./components/ProjectCard";
 import ProjectListSkeleton from "./components/ProjectListSkeleton";
 import { useProjects } from "./utils/useProjects";
@@ -341,11 +347,19 @@ const HomePage: React.FC = () => {
             <WorkBento />
           </div>
         )}
+        {/* The page reads as one argument: the claims in the hero, the work
+            under them, what sits beyond the work, what others say, and a
+            close. The later parts open with a StoryChapter. */}
         {loading ? (
           <ProjectListSkeleton />
         ) : (
+          // One list, in PROJECT_DISPLAY_ORDER (ProjectSummaries.ts) — every
+          // project on the home page appears here and only here.
           <ProjectList projectData={projectSummaries} cardComponent={ProjectCard} />
         )}
+        {/* Smaller work, as looping clips, under the case studies. Hidden
+            for now; to be built out separately. */}
+        {SHOW_MINI_UPDATES && <MiniUpdates />}
         {/* One board under both. The experiments and the Figma community
             files are the same kind of thing — work put out to be looked at,
             arranged rather than listed — and they used to be separated by the
@@ -358,7 +372,16 @@ const HomePage: React.FC = () => {
             ground, not a section, and the page's wash should still change as
             you move from one half of it to the other. useSectionAccent finds
             them by a document-wide query, so nesting them changes nothing. */}
-        <div className="dotted-board">
+        {/* The board is also a dark band, slanted at both ends, so the
+            things put out to be looked at sit apart from the case studies
+            above and the testimonials below. */}
+        <div className="dotted-board home-band">
+          <div className="home-beyond-head">
+            <StoryChapter
+              title="Beyond my projects"
+              lede="Experiments and files I put out for people to use."
+            />
+          </div>
           <div data-accent={EXPERIMENTS_ACCENT} className="home-experiments-section">
             <Experiments layout="grid" title="" />
           </div>
@@ -368,33 +391,6 @@ const HomePage: React.FC = () => {
         </div>
         <div data-accent={TESTIMONIALS_ACCENT}>
           <Testimonials data={testimonialsData} title="Testimonials" />
-        </div>
-        <div data-accent={FAQ_ACCENT}>
-          {/* This replaces the FAQ accordion that used to close the page. The
-              accordion made you open four panels to read four sentences, and
-              this says the same thing outright — faqData is still its source,
-              so the answers cannot drift apart from what was written.
-
-              Each pill reads as Karan's own shorthand but sends the phrasing
-              the knowledge base actually answers, so a short label can never
-              land the assistant on a guess. */}
-          <AgentPromptCard
-            faqs={faqData}
-            questions={[
-              {
-                label: "My experience with design systems",
-                ask: "What's your experience with design systems?",
-              },
-              // { label: "My design process", ask: "What does your design process look like?" },
-              {
-                label: "How I handle disagreements with PMs",
-                ask: "How do you handle disagreements with PMs?",
-              },
-              { label: "Roles I'm looking for", ask: "What roles are you looking for?" },
-              // { label: "Tools I use", ask: "Which tools do you use day to day?" },
-              // { label: "How to contact me?", ask: "How do I contact you?" },
-            ]}
-          />
         </div>
         {/* <ExploreFolder /> */}
       </div>

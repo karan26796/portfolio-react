@@ -45,9 +45,16 @@ export interface DayContribution {
     seven-column block exactly. */
 export const LOADER_DAYS = 35;
 
+/** Weeks in the calendar grid: a year, so the strip stays short at full width.
+    Phones show the last 26 of them; see GitHubCommitBoard.scss. */
+export const CALENDAR_WEEKS = 52;
+
 export interface Activity {
   months: MonthContribution[];
   days: DayContribution[];
+  /** Every day of the last CALENDAR_WEEKS weeks, Sunday first, ending today.
+      Drawn as a week-by-day calendar, one column a week. */
+  calendar: DayContribution[];
   /** Commits authored across the months on show. */
   totalCommits: number;
   /** Commits authored in the last 30 days. */
@@ -126,6 +133,9 @@ function readCachedActivity(): Activity | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { at: number; activity: Activity };
     if (Date.now() - parsed.at > ACTIVITY_TTL_MS) return null;
+    // A cache from before the calendar existed, or from when it covered fewer
+    // weeks, can't fill the grid.
+    if (!(parsed.activity.calendar?.length > (CALENDAR_WEEKS - 1) * 7)) return null;
     // Only trust a cache written today, so the day grid never lags a day.
     if (parsed.activity.days[parsed.activity.days.length - 1]?.date !== isoDay(new Date())) return null;
     return parsed.activity;
@@ -203,9 +213,22 @@ async function loadActivity(): Promise<Activity> {
     days.push({ date: key, count, level: levelForDay(count) });
   }
 
+  /* The calendar starts on the Sunday CALENDAR_WEEKS - 1 weeks before this
+     week's, so every column is a whole week and the last ends today. */
+  const calendar: DayContribution[] = [];
+  const start = new Date();
+  start.setUTCDate(start.getUTCDate() - start.getUTCDay() - (CALENDAR_WEEKS - 1) * 7);
+  const today = isoDay(new Date());
+  for (const d = new Date(start); isoDay(d) <= today; d.setUTCDate(d.getUTCDate() + 1)) {
+    const key = isoDay(d);
+    const count = dayCounts.get(key) || 0;
+    calendar.push({ date: key, count, level: levelForDay(count) });
+  }
+
   const activity: Activity = {
     months,
     days,
+    calendar,
     totalCommits: months.reduce((sum, m) => sum + (m.count ?? 0), 0),
     recentCommits,
   };
@@ -249,6 +272,54 @@ export function useGitHubActivity() {
 
   return { activity, loading, failed };
 }
+
+/**
+ * The last year as GitHub draws it: a column a week, a square a day,
+ * Sunday at the top. Placeholder squares hold the grid's shape while the data
+ * is on its way, so nothing moves when it lands.
+ */
+export const ContributionCalendar: React.FC = () => {
+  const { activity, failed } = useGitHubActivity();
+  const days: (DayContribution | null)[] =
+    activity?.calendar ?? Array.from({ length: CALENDAR_WEEKS * 7 }, () => null);
+
+  return (
+    <div
+      className="contribution-calendar"
+      role="img"
+      aria-label={
+        activity
+          ? `${activity.calendar.reduce((sum, d) => sum + d.count, 0)} GitHub contributions in the last year`
+          : "GitHub contributions, loading"
+      }
+    >
+      {days.map((day, i) => (
+        <span
+          key={day?.date ?? i}
+          className={`contribution-calendar__day level-${!day || failed ? 0 : day.level}`}
+          data-label={
+            day && !failed
+              ? `${day.count || "No"} commit${day.count === 1 ? "" : "s"}`
+              : undefined
+          }
+        />
+      ))}
+    </div>
+  );
+};
+
+/** The calendar on its own, the whole grid linking to the GitHub profile. */
+export const BuildProof: React.FC = () => (
+  <a
+    className="build-proof"
+    href={`https://github.com/${USERNAME}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="GitHub profile"
+  >
+    <ContributionCalendar />
+  </a>
+);
 
 const GitHubCommitBoard: React.FC<GitHubCommitBoardProps> = ({ compact = false }) => {
   const { activity, loading, failed } = useGitHubActivity();

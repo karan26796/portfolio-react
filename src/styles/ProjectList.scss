@@ -107,6 +107,21 @@
 
   // Company logo, name and the year of this project, with the company's
   // tenure on the right. In the card's normal flow, so it moves with it.
+  &__chapter {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6em;
+    margin-bottom: 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--primary-text);
+  }
+
+  &__chapter-num {
+    font-variant-numeric: tabular-nums;
+    color: var(--tertiary-text);
+  }
+
   &__header {
     display: flex;
     align-items: center;
@@ -197,11 +212,11 @@
     // to edge, and it has to cancel exactly this much. See
     // .project-image-single-wrapper in ProjectCard.scss.
     --card-gutter: 2em;
-    padding: 3em var(--card-gutter) 5em;
+    padding: 5em var(--card-gutter) 8em;
 
     @media (max-width: 768px) {
       --card-gutter: 1.5em;
-      padding: var(--card-gutter);
+      padding: 3em var(--card-gutter);
     }
   }
 }

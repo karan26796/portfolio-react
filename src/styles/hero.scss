@@ -188,3 +188,44 @@
     animation: none;
   }
 }
+/* The home page's role line: four claims taking turns in one place. All four
+   share the grid cell, so the line holds the height of the longest; only the
+   current one shows. See RotatingClaims in HeaderwithCarousel.tsx. */
+.hero-claims {
+  display: grid;
+  // As wide as the column allows, so a long claim wraps rather than pushing
+  // past it; the measure keeps it to two lines at the widest.
+  max-width: 18ch;
+
+  &__item {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(0.35em);
+    filter: blur(6px);
+    transition:
+      opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+
+    &.is-current {
+      opacity: 1;
+      transform: none;
+      filter: none;
+      pointer-events: auto;
+    }
+
+    // The one going out leaves upward, so the change reads as a single
+    // movement rather than a swap.
+    &.is-leaving {
+      transform: translateY(-0.35em);
+    }
+  }
+
+
+  @media (prefers-reduced-motion: reduce) {
+    &__item {
+      transition: none;
+    }
+  }
+}

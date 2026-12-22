@@ -1,0 +1,334 @@
+/* ==========================================================================
+   LOCK FLOW — the old award program played through: a program moves down the
+   steps and each door locks behind it. See LockFlow.tsx.
+   ========================================================================== */
+
+.lock-flow {
+  // The project's own colour, solid. --page-accent is a pale tint here.
+  --lf-accent: var(--project-ink, #5842b4);
+  --lf-lock: #cf222e;
+  --lf-lock-bg: color-mix(in srgb, var(--lf-lock) 9%, var(--card-bg, #fff));
+  --lf-node: 2.4rem;
+
+  :root[data-theme="dark"] & {
+    --lf-lock: #ff7b72;
+  }
+
+  margin: 1.5em 0 2em;
+  padding: 1.75rem 2rem 1.5rem;
+  border-radius: var(--radius-card, 16px);
+  border: 1px solid var(--border-color);
+  background: var(--card-bg, var(--bg-color-high));
+
+  @media (max-width: 700px) {
+    padding: 1.25rem 1rem 1.25rem;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  &__title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--secondary-text);
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.3em 0.75em;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--tertiary-text);
+    background: var(--bg-color-high);
+    transition: color 0.3s ease, background 0.3s ease;
+
+    &.has-locks {
+      color: var(--lf-lock);
+      background: var(--lf-lock-bg);
+    }
+  }
+
+  // Doubled up to beat the case study's own list widths.
+  & &__steps,
+  &__steps {
+    list-style: none;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    font-size: 1rem;
+  }
+
+  /* A step: node on the rail, label, and whatever it demands or locks. */
+  &__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--lf-node) minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1rem;
+    padding: 0.45rem 0;
+    margin: 0;
+
+    // The rail down to the next step, filling in as the program passes.
+    &:not(:last-child)::before,
+    &:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: calc(var(--lf-node) / 2 - 1px);
+      top: calc(50% + var(--lf-node) / 2);
+      width: 2px;
+      height: calc(100% - var(--lf-node));
+      border-radius: 2px;
+    }
+
+    &::before {
+      background: var(--border-color);
+    }
+
+    &::after {
+      background: var(--lf-accent);
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 0.3s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    &.is-past::after {
+      transform: scaleY(1);
+    }
+
+    @media (max-width: 700px) {
+      grid-template-columns: var(--lf-node) minmax(0, 1fr);
+      row-gap: 0.4rem;
+    }
+  }
+
+  &__node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--lf-node);
+    height: var(--lf-node);
+    border-radius: 50%;
+    border: 1.5px solid var(--border-color);
+    background: var(--card-bg, #fff);
+    color: var(--tertiary-text);
+    transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  /* The program stage, over the first step of each. */
+  &__stage {
+    align-self: flex-start;
+    margin-top: 0.6rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--tertiary-text);
+    background: var(--bg-color-high);
+    transition: color 0.3s ease, background 0.3s ease;
+
+    &.is-current {
+      color: #fff;
+      background: var(--lf-accent);
+    }
+
+    &.is-past {
+      color: var(--lf-accent);
+      background: color-mix(in srgb, var(--lf-accent) 12%, transparent);
+    }
+  }
+
+  &__step:first-child &__stage {
+    margin-top: 0;
+  }
+
+  &__label {
+    font-size: 1rem;
+    line-height: 1.35;
+    color: var(--tertiary-text);
+    transition: color 0.35s ease;
+  }
+
+  /* A forced wait's timer: a bar that runs out while the program waits. */
+  &__timer {
+    position: relative;
+    height: 4px;
+    max-width: 16rem;
+    border-radius: 4px;
+    background: var(--bg-color-high);
+    overflow: hidden;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--lf-lock);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+
+    @media (max-width: 700px) {
+      grid-column: 2;
+      justify-content: flex-start;
+    }
+  }
+
+  &__gate,
+  &__lock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.25em 0.65em;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-0.5rem) scale(0.96);
+    transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &__gate {
+    color: var(--secondary-text);
+    border: 1px dashed var(--border-color);
+  }
+
+  &__lock {
+    color: var(--lf-lock);
+    background: var(--lf-lock-bg);
+  }
+
+  /* States. Next: faint. Active: the program is here. Past: the door has
+     shut, and what it locked shows. */
+  &__step.is-active &__node {
+    border-color: var(--lf-accent);
+    background: var(--lf-accent);
+    color: #fff;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--lf-accent) 18%, transparent);
+  }
+
+  &__step.is-active &__label {
+    color: var(--primary-text);
+    font-weight: 600;
+  }
+
+  &__step.is-active &__gate {
+    opacity: 1;
+    transform: none;
+  }
+
+  &__step.is-active.is-wait &__node {
+    border-color: var(--lf-lock);
+    background: var(--lf-lock);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--lf-lock) 16%, transparent);
+  }
+
+  &__step.is-active.is-wait &__timer::after {
+    animation: lock-flow-timer var(--wait-ms, 2200ms) linear forwards;
+  }
+
+  &__step.is-past &__node {
+    border-color: var(--lf-accent);
+    color: var(--lf-accent);
+  }
+
+  &__step.is-past &__label {
+    color: var(--secondary-text);
+  }
+
+  &__step.is-past &__timer::after {
+    transform: scaleX(1);
+  }
+
+  &__step.is-past &__lock {
+    opacity: 1;
+    transform: none;
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+  }
+
+  // Doubled up to beat the case study's own paragraph styles.
+  & p#{&}__summary,
+  &__summary {
+    margin: 0;
+    max-width: none;
+    padding: 0;
+    font-size: 0.95rem;
+    color: var(--secondary-text);
+  }
+
+  &.is-done &__summary {
+    color: var(--primary-text);
+    font-weight: 600;
+  }
+
+  &__replay {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.45em 0.9em;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--primary-text);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--bg-color-high);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--lf-accent);
+      outline-offset: 2px;
+    }
+  }
+}
+
+@keyframes lock-flow-timer {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* On a phone the tags sit on their own line, so a gate that isn't showing
+   would leave an empty one. */
+@media (max-width: 700px) {
+  .lock-flow__step:not(.is-active) .lock-flow__gate {
+    display: none;
+  }
+}

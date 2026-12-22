@@ -1,0 +1,230 @@
+/* ==========================================================================
+   STATE COMPARE — before and after, one program state at a time, pinned
+   while the reader scrolls. See StateCompare.tsx.
+
+   It usually sits on a band, so its colours come from the band's
+   --band-text / --band-muted, falling back to the page's own.
+   ========================================================================== */
+
+.state-compare {
+  position: relative;
+  --sc-text: var(--band-text, var(--primary-text));
+  --sc-muted: var(--band-muted, var(--secondary-text));
+
+  /* A screen tall and centred in it, so the heading, frame and caption sit
+     in the middle of the band while it's pinned, clear of the page's
+     floating controls at the top. */
+  &__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
+    padding: 5rem 0 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.25rem;
+  }
+
+  /* The step, named: the program's state small, the action that moves it on
+     large. It rises in each time the step changes. */
+  &__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    animation: state-compare-heading 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &__eyebrow {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--sc-muted);
+  }
+
+  // Doubled up to beat the case study's own heading styles.
+  & h4#{&}__title,
+  &__title {
+    margin: 0;
+    max-width: none;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--sc-text);
+  }
+
+  /* One frame, every step's pair stacked in it. */
+  &__frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    max-height: 62vh;
+    border-radius: var(--radius-card, 16px);
+    overflow: hidden;
+    background: var(--bg-color, #fff);
+  }
+
+  &__layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+
+    &.is-active {
+      opacity: 1;
+    }
+
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: top center;
+      user-select: none;
+    }
+  }
+
+  /* The new screen wipes down over the old one as the reader scrolls, with
+     a line at the edge of the wipe. */
+  &__after {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-color, #fff);
+  }
+
+  &__divider {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    height: 4px;
+    margin-top: -2px;
+    background: #fff;
+    box-shadow:
+      0 0 0 2px var(--project-ink, #5842b4),
+      0 0 18px 4px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Labels riding the edge: New just above it, Old just below. */
+  &__edge {
+    position: absolute;
+    left: 50%;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+
+    &--new {
+      bottom: calc(100% + 8px);
+      background: var(--project-ink, #5842b4);
+      color: #fff;
+    }
+
+    &--old {
+      top: calc(100% + 8px);
+      background: rgba(17, 17, 17, 0.85);
+      color: #fff;
+    }
+  }
+
+  &__tag {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(17, 17, 17, 0.72);
+
+    transition: opacity 0.2s ease;
+
+    &.is-new {
+      background: var(--project-ink, #5b4fd6);
+    }
+
+    // While the wipe runs, the labels on its edge say which is which.
+    &.is-hidden {
+      opacity: 0;
+    }
+  }
+
+  // Doubled up to beat the case study's own paragraph colour.
+  & p#{&}__caption,
+  &__caption {
+    margin: 0;
+    max-width: none;
+    min-height: 1.5em;
+    font-size: 0.95rem;
+    color: var(--sc-muted);
+  }
+
+  /* What changed and its impact, side by side under the frame. */
+  &__notes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.5rem 2rem;
+    margin: 0;
+    animation: state-compare-heading 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+
+    @media (max-width: 700px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__note {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+
+    dt {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--sc-muted);
+    }
+
+    dd {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.45;
+      color: var(--sc-text);
+    }
+  }
+
+  @media (max-width: 700px) {
+    & h4#{&}__title,
+    &__title {
+      font-size: 1.3rem;
+    }
+
+    &__frame {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  /* Reduced motion: no pinning; the new screen of the first state shows. */
+  &.is-static &__stage {
+    position: static;
+    height: auto;
+    padding: 0;
+  }
+}
+
+@keyframes state-compare-heading {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state-compare__heading {
+    animation: none;
+  }
+}

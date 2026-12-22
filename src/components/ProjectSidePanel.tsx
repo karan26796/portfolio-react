@@ -168,6 +168,82 @@ const ProjectSidePanel: React.FC<ProjectSidePanelProps> = ({
     }
   }, [activeSection]);
 
+  /**
+   * Marks each line of the index that sits over a band — the masthead or a
+   * dark band between sections — so it can take the band's type colours.
+   *
+   * Per line rather than for the whole panel: a band passes under the index a
+   * line at a time, and its edges are slanted, so where an edge crosses the
+   * panel depends on how far across it the line is. Written straight onto the
+   * elements rather than through state, since it runs on every scroll frame.
+   */
+  const panelRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+
+    const update = () => {
+      const width = window.innerWidth;
+      // The same slant as --slant in ProjectDetails.scss.
+      const slant = Math.min(64, Math.max(28, width * 0.04));
+
+      // Bands in a section are undone (no ground), so they don't count.
+      const bands = Array.from(
+        document.querySelectorAll<HTMLElement>(".cs-masthead, .cs-band--dark")
+      )
+        .filter((el) => !el.closest("section"))
+        .map((el) => ({ el, box: el.getBoundingClientRect() }));
+
+      // The band's edges at a given x. The masthead's top is straight; a dark
+      // band's top climbs from the left (slant down) to the right (none).
+      // Both bottoms fall from the right (slant up) to the left (none).
+      const covers = (x: number, y: number) =>
+        bands.some(({ el, box }) => {
+          const t = x / width;
+          const top = el.classList.contains("cs-masthead")
+            ? box.top
+            : box.top + slant * (1 - t);
+          const bottom = box.bottom - slant * t;
+          return y >= top && y <= bottom;
+        });
+
+      panel
+        .querySelectorAll<HTMLElement>(".project-sidepanel-count, li")
+        .forEach((item) => {
+          const box = item.getBoundingClientRect();
+          item.classList.toggle(
+            "is-on-band",
+            covers(box.left + box.width / 2, box.top + box.height / 2)
+          );
+        });
+    };
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        update();
+      });
+    };
+
+    update();
+    const scrollTarget: HTMLElement | Window = scrollRootRef?.current ?? window;
+    scrollTarget.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    // The index list scrolls on its own too, moving its lines over the page.
+    const list = listRef.current;
+    list?.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      scrollTarget.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      list?.removeEventListener("scroll", onScroll);
+    };
+  }, [headers, scrollRootRef]);
+
   const handleItemClick = (id: string) => {
     setActiveSection(id);
     onHeaderClick(id);
@@ -186,6 +262,7 @@ const ProjectSidePanel: React.FC<ProjectSidePanelProps> = ({
 
   return (
     <nav
+      ref={panelRef}
       className={[
         "project-sidepanel",
         visible ? "" : "is-hidden",

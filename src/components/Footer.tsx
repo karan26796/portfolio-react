@@ -1,14 +1,29 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { CalendarBlank } from "@phosphor-icons/react";
 import ScrollReveal from "./ScrollReveal";
-import GitHubCommitBoard, { useGitHubActivity } from "./GitHubCommitBoard";
+import GitHubCommitBoard, { BuildProof, useGitHubActivity } from "./GitHubCommitBoard";
 import PixelGrass from "./PixelGrass";
+import StoryChapter from "./StoryChapter";
+import AgentPromptCard from "./AgentPromptCard";
 import "../styles/Footer.scss";
 
 // The photo strip belongs to the work page only. A case study opens over the
 // work page, which stays mounted beneath it, so those routes keep the strip
 // too — otherwise the footer under the home page would change on the way in
 // and out of every case study.
+const isHomeRoute = (pathname: string) => pathname === "/" || pathname === "/home";
+
+/* The home page's close, asked of the agent. Each reads as Karan's own
+   shorthand but sends the phrasing the knowledge base actually answers, so a
+   short label can never land the assistant on a guess. */
+const TALK_QUESTIONS = [
+  { label: "Design systems", ask: "What's your experience with design systems?" },
+  { label: "Working with PMs", ask: "How do you handle disagreements with PMs?" },
+];
+
+const CALENDLY_URL = "https://calendly.com/notkarankapoor/30min";
+
 const isWorkRoute = (pathname: string) =>
   pathname === "/" || pathname === "/home" || pathname.startsWith("/project/");
 
@@ -87,6 +102,7 @@ const MarqueeFrame: React.FC<{ image: MarqueeImage }> = ({ image }) => {
 const Footer: React.FC = () => {
   const location = useLocation();
   const showMarquee = isWorkRoute(location.pathname);
+  const showTalk = isHomeRoute(location.pathname);
   const { activity, loading, failed } = useGitHubActivity();
 
   /* The handle's slot, filled with the account's own numbers. It holds the
@@ -97,12 +113,52 @@ const Footer: React.FC = () => {
       ? "@karan26796"
       : `${activity.totalCommits} contributions / 6 months`;
 
+  const profileHeader = (
+    <div className="footer-profile-header">
+      <img src="/gallery/profile.webp" alt="" className="footer-profile-avatar" />
+      <div className="footer-profile-text">
+        <span className="footer-profile-name">Karan Kapoor</span>
+        {/* What the account has actually been doing, rather than what it is
+            called — the grid beside it is the same figure drawn out, and the
+            handle is a click away on any of the links. */}
+        <span className="footer-profile-handle">{commitSummary}</span>
+      </div>
+    </div>
+  );
+
+  const linkGroups = (
+    <div className="footer-link-groups">
+      <div className="footer-link-column">
+        <h6>Explore</h6>
+        <Link to="/home">Home</Link>
+        <Link to="/figma-training">Figma Training</Link>
+        <Link to="/wallpapers">Wallpapers</Link>
+        <Link to="/travel">Travel</Link>
+        {/* <Link to="/archive">Archive</Link> */}
+        {/* <Link to="/about">About</Link> */}
+      </div>
+      <div className="footer-link-column">
+        <h6>Connect</h6>
+        {/* <a href="/resume-view">Resume</a> */}
+        <a href="https://calendly.com/notkarankapoor/30min" target="_blank" rel="noopener noreferrer">
+          Schedule a chat
+        </a>
+        <a href="https://www.linkedin.com/in/karankapoorux/" target="_blank" rel="noopener noreferrer">
+          LinkedIn
+        </a>
+        <a href="https://x.com/kadankapoor" target="_blank" rel="noopener noreferrer">
+          X / Twitter
+        </a>
+      </div>
+    </div>
+  );
+
   return (
     // The shell bounds how far the footer rides over the page — see
     // .footer-shell in Footer.scss.
     <div className="footer-shell">
       <ScrollReveal
-        className={`footer-container${showMarquee ? "" : " footer-container--no-marquee"}`}
+        className={`footer-container${showMarquee ? "" : " footer-container--no-marquee"}${showTalk ? " footer-container--talk" : ""}`}
         variant="fade"
       >
         {showMarquee && (
@@ -115,58 +171,87 @@ const Footer: React.FC = () => {
           </div>
         )}
 
-        <div className="footer-bottom">
-          <div className="footer-profile" id="contact">
-            <div className="footer-profile-header">
-              <img src="/gallery/profile.webp" alt="" className="footer-profile-avatar" />
-              <div className="footer-profile-text">
-                <span className="footer-profile-name">Karan Kapoor</span>
-                {/* What the account has actually been doing, rather than what
-                    it is called — the grid below is the same figure drawn out,
-                    and the handle is a click away on any of the links. */}
-                <span className="footer-profile-handle">{commitSummary}</span>
+        {/* On the home page the footer is also the page's close. On the left,
+            the statement and one main action, a call. On the right, a box to
+            ask the agent anything. Under both, a year of GitHub, a square a
+            day, then one quiet line of who and where. Every other page keeps the plain footer below. */}
+        {showTalk ? (
+          <>
+            <div className="footer-talk">
+              <div className="footer-talk__pitch">
+                <StoryChapter
+                  title="Let's talk"
+                  lede="Open to Lead and Staff Product Designer, or Design Manager, roles in B2B SaaS and enterprise software."
+                  size="large"
+                />
+                <div className="footer-talk__actions">
+                  <a
+                    className="footer-talk__button footer-talk__button--primary"
+                    href={CALENDLY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <CalendarBlank size="1.1em" aria-hidden="true" />
+                    Schedule a chat
+                  </a>
+                  <Link className="footer-talk__button" to="/resume">
+                    Resume
+                  </Link>
+                </div>
+              </div>
+
+              <div className="footer-talk__ask" id="contact">
+                <AgentPromptCard
+                  faqs={[]}
+                  showFaqs={false}
+                  prompt=""
+                  askInput="Ask my agent anything"
+                  questions={TALK_QUESTIONS}
+                />
               </div>
             </div>
-            <GitHubCommitBoard compact />
-            <p className="footer-availability contact">
-              I'm currently open to new roles,{" "}
-              <a
-                href="https://www.linkedin.com/in/karankapoorux/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                get in touch
-              </a>
-              !
-            </p>
-          </div>
 
-          <div className="footer-link-groups">
-            <div className="footer-link-column">
-              <h6>Explore</h6>
-              <Link to="/home">Home</Link>
-              <Link to="/figma-training">Figma Training</Link>
-              <Link to="/wallpapers">Wallpapers</Link>
-              <Link to="/travel">Travel</Link>
-              {/* <Link to="/archive">Archive</Link> */}
-              {/* <Link to="/about">About</Link> */}
+            <div className="footer-build">
+              <BuildProof />
             </div>
-            <div className="footer-link-column">
-              <h6>Connect</h6>
-              {/* <a href="/resume-view">Resume</a> */}
-              <a href="https://calendly.com/notkarankapoor/30min" target="_blank" rel="noopener noreferrer">
-                Schedule a chat
-              </a>
-              <a href="https://www.linkedin.com/in/karankapoorux/" target="_blank" rel="noopener noreferrer">
-                LinkedIn
-              </a>
-              <a href="https://x.com/kadankapoor" target="_blank" rel="noopener noreferrer">
-                X / Twitter
-              </a>
-            </div>
-          </div>
-        </div>
 
+            <div className="footer-line">
+              <span className="footer-line__who">
+                <img src="/gallery/profile.webp" alt="" className="footer-line__avatar" />
+                Karan Kapoor
+              </span>
+              <span className="footer-line__links">
+                <a href="https://www.linkedin.com/in/karankapoorux/" target="_blank" rel="noopener noreferrer">
+                  LinkedIn
+                </a>
+                <a href="https://x.com/kadankapoor" target="_blank" rel="noopener noreferrer">
+                  X
+                </a>
+                <a href="mailto:karan26796@gmail.com">Email</a>
+                <span>© {new Date().getFullYear()}</span>
+              </span>
+            </div>
+          </>
+        ) : (
+          <div className="footer-bottom">
+            <div className="footer-profile" id="contact">
+              {profileHeader}
+              <GitHubCommitBoard compact />
+              <p className="footer-availability contact">
+                I'm currently open to new roles,{" "}
+                <a
+                  href="https://www.linkedin.com/in/karankapoorux/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  get in touch
+                </a>
+                !
+              </p>
+            </div>
+            {linkGroups}
+          </div>
+        )}
 
         {/* Last thing on the page, growing out of the footer's bottom edge. */}
         <PixelGrass />

@@ -27,6 +27,11 @@ export interface ProjectCardData {
   tools?: string[];
   /** Short scrollytelling one-liner shown as a side note, e.g. "The time I worked without a PM." */
   story?: string;
+  /**
+   * The chapter this project plays in the home page's story, e.g. "Platform
+   * redesign". Shown as a small numbered label above the card.
+   */
+  chapter?: string;
   /** Short label like "Keka HR / 2026", shown above the card title. */
   details?: string;
   /**
