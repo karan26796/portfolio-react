@@ -61,6 +61,13 @@ const isCovered = (section: Element) => {
   return Boolean(overlay) && !overlay!.contains(section);
 };
 
+/**
+ * The cards on screen right now. A page can hold two (the training page's own
+ * and the footer's), so the button stands down while any of them is showing,
+ * rather than following whichever one spoke last.
+ */
+const cardsOnScreen = new Set<Element>();
+
 /** Opens the assistant, optionally with the question already asked. */
 const askAgent = (question?: string) =>
   window.dispatchEvent(
@@ -96,12 +103,13 @@ const AgentPromptCard: React.FC<AgentPromptCardProps> = ({
     const section = sectionRef.current;
     if (!section) return;
 
-    const announce = (visible: boolean) =>
+    const announce = (visible: boolean) => {
+      if (visible) cardsOnScreen.add(section);
+      else cardsOnScreen.delete(section);
       window.dispatchEvent(
-        new CustomEvent(AGENT_PROMPT_VISIBILITY, { detail: { visible } })
+        new CustomEvent(AGENT_PROMPT_VISIBILITY, { detail: { visible: cardsOnScreen.size > 0 } })
       );
-    // Only one card is ever uncovered at a time, and a covered one can only
-    // ever report false, so the two never fight over the answer.
+    };
     const report = () => announce(onScreen.current && !isCovered(section));
 
     const observer = new IntersectionObserver(([entry]) => {

@@ -255,6 +255,19 @@
         white-space: nowrap;
         pointer-events: none;
       }
+
+      /* In the outer three weeks the label holds to the square's own edge, so
+         it never runs off the side of a narrow screen. */
+      &:nth-child(-n + 21)::after {
+        left: 0;
+        transform: none;
+      }
+
+      &:nth-last-child(-n + 21)::after {
+        left: auto;
+        right: 0;
+        transform: none;
+      }
     }
   }
 }

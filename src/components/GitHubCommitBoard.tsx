@@ -299,7 +299,9 @@ export const ContributionCalendar: React.FC = () => {
           className={`contribution-calendar__day level-${!day || failed ? 0 : day.level}`}
           data-label={
             day && !failed
-              ? `${day.count || "No"} commit${day.count === 1 ? "" : "s"}`
+              ? `${day.count || "No"} commit${day.count === 1 ? "" : "s"}, ${new Date(
+                  day.date + "T00:00:00Z"
+                ).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}`
               : undefined
           }
         />

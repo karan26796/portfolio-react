@@ -12,6 +12,9 @@ interface AISummarizerProps {
     initialPrompts?: string[];
     buttonLabel?: string;
     pageType?: 'home' | 'project' | 'training';
+    /** No floating button: the chat only opens when something asks for it,
+        such as the box in the footer. */
+    hideButton?: boolean;
 }
 
 /**
@@ -100,7 +103,7 @@ const getMatchedAnswer = (userInput: string, projectContext: string | undefined,
     return findInterviewAnswer(userInput, projectContext, pageType);
 };
 
-const AISummarizer: React.FC<AISummarizerProps> = ({ text, initialPrompts, buttonLabel, pageType = 'project' }) => {
+const AISummarizer: React.FC<AISummarizerProps> = ({ text, initialPrompts, buttonLabel, pageType = 'project', hideButton = false }) => {
     const [isOpen, setIsOpen] = useState(false);
     // A question that arrived with the open request, sent once the window is up.
     const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
@@ -341,6 +344,7 @@ const AISummarizer: React.FC<AISummarizerProps> = ({ text, initialPrompts, butto
     return (
         <>
             {/* ── FAB GROUP: pills + button ── */}
+            {!hideButton && (
             <div
                 className={`ai-fab-group ${isOpen || supersededByCard ? 'hidden' : ''}`}
             >
@@ -379,6 +383,7 @@ const AISummarizer: React.FC<AISummarizerProps> = ({ text, initialPrompts, butto
                     </div>
                 </button>
             </div>
+            )}
 
             {/* ── DIALOGUE PANEL ──
                 A single spoken line with the choices under it, rather than a

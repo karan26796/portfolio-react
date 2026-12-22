@@ -154,10 +154,9 @@ const AppShell: React.FC = () => {
   // running them together would open two stacked chats on one click.
   const isProjectRoute = location.pathname.startsWith("/project/");
   const isTrainingRoute = location.pathname === "/figma-training";
-  // The photo canvas gets no assistant at all — not the floating button here,
-  // and not the tab in the dock either. It owns the whole viewport and has
-  // nothing to say about the photographs.
-  // Nor on the notes: they're read quietly, list and articles alike.
+  // The photo canvas, the wallpapers and the notes get no floating button:
+  // they're looked at and read quietly. The assistant is still mounted there,
+  // since the footer's "Ask my agent anything" box opens it on every page.
   const isWritingRoute =
     location.pathname === "/writing" || location.pathname.startsWith("/writing/");
   const isGalleryRoute =
@@ -208,8 +207,6 @@ const AppShell: React.FC = () => {
       {/* Outside .app-center on purpose: that column's stacking context would
           trap the chat's z-index beneath the dock. */}
       {!isProjectRoute &&
-        !isGalleryRoute &&
-        !isWritingRoute &&
         (isTrainingRoute ? (
           // The training page has its own audience and its own questions. The
           // context below is what the assistant answers from, so it carries the
@@ -229,6 +226,7 @@ const AppShell: React.FC = () => {
             text="Karan Kapoor is a Senior Product Designer & Figma Trainer with 8+ years experience leading design for products used by 2.2M+ people."
             buttonLabel="Ask Agent Vinod"
             pageType="home"
+            hideButton={isGalleryRoute || isWritingRoute}
             initialPrompts={[
               "What roles are you looking for?",
               "How do you handle disagreements with PMs?",

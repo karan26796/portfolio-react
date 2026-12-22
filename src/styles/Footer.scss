@@ -56,14 +56,15 @@
     flex-direction: column;
     gap: 0;
 
-    /* No hard edge, and no painted ground up top: the first 30% is genuinely
+    /* No hard edge, and no painted ground up top: the first 20% is genuinely
        transparent, so whatever the page is showing there comes through — body
        carries --bg-color, which means this follows the theme and the
        scroll-driven project colour for free. Painting a copy of the page
        colour instead, as this did before, could only ever approximate it and
        would seam the moment the two drifted apart.
 
-       From 30% the surface fades in, reaching full opacity at 50%; the last
+       From 20% the surface fades in, reaching full opacity at 34%, just above
+       the photo strip's bottom edge, so "Let's talk" starts on solid ground; the last
        stop's colour continues to the bottom of the element, so no separate
        background-color is needed.
 
@@ -72,11 +73,11 @@
        longer and then lets it go — it lands on exactly the same composite the
        old opaque mid stop did, so the fade reads as it did before, just
        without the paint underneath it. */
-    /* Named so a page whose footer has no marquee can shorten the whole ramp
-       in one place, without restating the colours. */
-    --footer-fade-clear: 30%;
-    --footer-fade-mid: 40%;
-    --footer-fade-end: 50%;
+    /* Named so a phone can move the whole ramp in one place, without restating
+       the colours. */
+    --footer-fade-clear: 20%;
+    --footer-fade-mid: 27%;
+    --footer-fade-end: 34%;
 
     background: linear-gradient(to bottom,
             transparent 0,
@@ -85,50 +86,13 @@
             var(--footer-surface) var(--footer-fade-end));
 }
 
-/* On a phone the whole footer is shorter, so the same percentages put the fade
-   lower down it in absolute terms: it was still filling in at 294px while the
-   profile text started at 285, which left the avatar and name sitting on
-   ground that had not finished arriving. Moved up so the ramp completes inside
-   the marquee and every line of text below it has a solid surface.
+/* On a phone the close stacks, so the footer is taller and the photos smaller:
+   the ramp moves up to still finish inside the strip.
 
    Percentages rather than pixels so this keeps tracking the footer's height as
    its content changes. */
 @media (max-width: 700px) {
     .footer-container {
-        --footer-fade-clear: 20%;
-        --footer-fade-mid: 28%;
-        --footer-fade-end: 36%;
-    }
-}
-
-/* Every page but the work page hides the marquee (see isWorkRoute in
-   Footer.tsx), so there is no tall band of photos for the fade to happen
-   across — held to 30% it ran well into the links instead. It finishes in the
-   first tenth there. The footer sets this class itself when it drops the strip. */
-.footer-container.footer-container--no-marquee {
-    --footer-fade-clear: 6%;
-    --footer-fade-mid: 8%;
-    --footer-fade-end: 10%;
-
-    /* With no marquee, the first text sat 47px in while the ground was still
-       only 12% opaque — light type on the light page, i.e. invisible. The
-       ramp is short by request, so the content moves down past it instead.
-       This converges rather than chasing itself: the extra padding makes the
-       footer taller, which pushes 10% down by a tenth of what it adds. */
-    padding-top: 5.5em;
-}
-
-/* With the home page's close inside it the footer is about half as tall
-   again, so the same percentages put the fade across "Let's talk" instead of
-   the photos. These land it where it was in pixels: finished just above the
-   strip's bottom edge, so the close starts on solid ground. */
-.footer-container.footer-container--talk {
-    --footer-fade-clear: 20%;
-    --footer-fade-mid: 27%;
-    --footer-fade-end: 34%;
-
-    // Taller still on a phone, where the close stacks.
-    @media (max-width: 700px) {
         --footer-fade-clear: 13%;
         --footer-fade-mid: 18%;
         --footer-fade-end: 23%;
@@ -224,8 +188,7 @@
    which puts 2-3 in view at any moment and keeps the jagged skyline — heights
    land between 92 and 143px, still proportional, so nothing is distorted.
 
-   One breakpoint, matching the one .footer-bottom already uses. The files
-   themselves are unchanged: they were re-encoded for 2x the desktop height, so
+   The files themselves are unchanged: they were re-encoded for 2x the desktop height, so
    on a phone they are now over-served rather than under. That costs no extra
    bytes over what the strip already downloads. */
 @media (max-width: 700px) {
@@ -262,159 +225,6 @@
     }
 }
 
-.footer-bottom {
-    width: 100%;
-    max-width: var(--max-width-container);
-    margin: 0 auto;
-    display: flex;
-    padding: 2.5em 2em 3em;
-    box-sizing: border-box;
-    gap: 3em;
-
-    @media (max-width: 700px) {
-        flex-direction: column;
-        padding: 1.5em;
-        gap: 2em;
-    }
-}
-
-.footer-profile {
-    flex: 0 0 auto;
-    padding-right: 3em;
-    border-right: 1px solid var(--border-color);
-    max-width: 280px;
-    display: flex;
-    flex-direction: column;
-    gap: 1.25em;
-
-    @media (max-width: 700px) {
-        border-right: none;
-        padding-right: 0;
-        max-width: none;
-    }
-}
-
-.footer-profile-header {
-    display: flex;
-    align-items: center;
-    gap: 0.85em;
-}
-
-.footer-profile-avatar {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background-color: var(--footer-text-dim);
-    object-fit: cover;
-    flex-shrink: 0;
-}
-
-.footer-profile-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1em;
-}
-
-.footer-profile-name {
-    font-size: 1.15em;
-    font-weight: 700;
-    color: var(--primary-text);
-    letter-spacing: -0.01em;
-}
-
-.footer-profile-handle {
-    font-size: 0.85em;
-    color: var(--tertiary-text);
-}
-
-.footer-link-groups {
-    display: flex;
-    gap: 4em;
-    justify-content: flex-end;
-    flex: 1;
-
-    /* The two sections stack so each one gets the full width — which is what
-       lets its links run in a row below (see .footer-link-column). Side by
-       side they were 120px each, and "Schedule a chat" alone is wider than
-       that. */
-    @media (max-width: 700px) {
-        flex-direction: row;
-        justify-content: flex-start;
-        gap: 1.6em;
-    }
-}
-
-.footer-link-column {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85em;
-    min-width: 120px;
-
-    /* Horizontal on a phone: three short links scan faster as a row than as a
-       stack. It costs no height either way — stacking the two sections gives
-       back what laying their links out sideways takes. */
-    @media (max-width: 700px) {
-        flex-direction: column;
-        flex-wrap: wrap;
-        align-items: baseline;
-        // Row gap first, for when a section does wrap onto a second line.
-        gap: 0.5em 1.15em;
-
-        // Keeps the label a label. As a row item it would otherwise sit inline
-        // with the links, reading as a fourth one.
-        h6 {
-            // flex: 0 0 100%;
-            margin-bottom: 0;
-        }
-    }
-
-    h6 {
-        margin: 0 0 0.2em;
-        color: var(--primary-text);
-        font-size: 0.8em;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-    }
-
-    a {
-        color: var(--secondary-text);
-        text-decoration: none;
-        font-size: 0.95em;
-        font-weight: 500;
-        transition: color 0.15s ease;
-
-        &:hover {
-            color: var(--primary-text);
-        }
-    }
-}
-
-/* Sits above the attribution as a closing note. Uses the footer's own type,
-   not the reference's handwriting face — content only, as asked. */
-.footer-availability {
-    margin: auto;
-    padding: 0.25em 0 0;
-    text-align: left;
-    color: var(--secondary-text);
-    font-size: 0.9em;
-    line-height: 1.45;
-
-    a {
-        color: var(--primary-text);
-        text-decoration: underline;
-        text-underline-offset: 3px;
-
-        &:hover {
-            color: var(--highlight-color);
-        }
-    }
-}
-
-.contact {
-    margin: 0;
-}
-
 .footer-attribution {
     margin: 0;
     text-align: center;
@@ -424,7 +234,7 @@
     padding-bottom: 2em;
 }
 
-/* The home page's close, inside the footer. On the left, the statement and
+/* The page's close, inside the footer. On the left, the statement and
    one main action. On the right, a box to ask the agent anything.
    See Footer.tsx. */
 .footer-talk {
